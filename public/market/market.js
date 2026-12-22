@@ -1,211 +1,192 @@
-import { $, el, extent, language, loadJson, onWidthChange, run, svg } from '/shared/dom.js';
+import { $, el, language, loadJson, onWidthChange, run, svg } from '/shared/dom.js';
+import { fitMap, placeTip } from '/shared/map.js';
+import { drawChanges, drawLines, monthDate } from './charts.js';
 import { STRINGS } from './strings.js';
 
 const TEXT = STRINGS[language];
 const CITY = 'Auckland';
-const MARGIN = { top: 12, right: 12, bottom: 24, left: 48 };
-const HEIGHT = 280;
-
-const state = { area: CITY, sort: 'median', direction: -1 };
-let data, rates;
+const YEAR = 12;
+const MIN_SALES = 50; // below this, a change in sales is mostly noise
+const REMOTE = ['Great Barrier', 'Waiheke', 'Rodney', 'Franklin']; // left out when framing the map
 
 const number = x => (x == null ? TEXT.noValue : x.toLocaleString('en-NZ'));
 const money = x => (x == null ? TEXT.noValue : `$${number(x)}`);
-const percent = x => (x == null ? TEXT.noValue : `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x).toFixed(1)}%`);
+const signed = (x, digits = 1) => (x == null ? TEXT.noValue : `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x).toFixed(digits)}%`);
 const interest = x => (x == null ? TEXT.noValue : `${x.toFixed(2)}%`);
 const areaName = area => (area === CITY ? TEXT.city : area);
 
-/** The date `offset` months after a 'YYYY-MM' month. */
-function monthDate(month, offset = 0) {
-  const [year, m] = month.split('-').map(Number);
-  return new Date(Date.UTC(year, m - 1 + offset));
+/** Each measure's values for an area, and how to write one of them on the chart and on its axis. */
+const METRICS = {
+  index: {
+    values: ({ index, indexPeak }) => index.map(v => (v == null ? null : (v / indexPeak) * 100)),
+    format: v => (v == null ? TEXT.noValue : v.toFixed(1)),
+    axis: number,
+  },
+  median: { values: area => area.median, format: money, axis: v => TEXT.shortMoney(v) },
+  sales: { values: area => area.sales, format: number, axis: number },
+};
+
+const state = { area: CITY, metric: 'index', sort: 'index', direction: 1 };
+let data, rates, shapes;
+
+const valuesOf = (area, metric) => METRICS[metric].values(data.areas[area]);
+const boards = () => Object.keys(data.areas).filter(area => area !== CITY);
+
+/** Percentage change over the year to each month, from the second year of the data on. */
+function changes(area, metric) {
+  const values = valuesOf(area, metric);
+  return values.slice(YEAR).map((now, i) => {
+    const before = values[i];
+    if (now == null || before == null || (metric === 'sales' && before < MIN_SALES)) return null;
+    return (now / before - 1) * 100;
+  });
 }
 
-function tiles(list, items) {
-  list.replaceChildren(...items.map(([name, value, note]) =>
-    el('div', {}, el('dt', {}, name), el('dd', {}, value), el('dd', { className: 'muted' }, note))));
+const change = (area, metric) => changes(area, metric).at(-1);
+
+function drawLead() {
+  const oneYear = rates.loans.values.oneYear.filter(v => v != null);
+  $('#lead').textContent = TEXT.lead(change(CITY, 'index'), oneYear.at(-1), oneYear.at(-1 - YEAR));
 }
 
 function drawTiles() {
-  const { city } = data, { tiles: names, tileNotes: notes } = TEXT;
-  const peakMonth = TEXT.month(monthDate(city.peakMonth));
-  $('#lead').textContent = TEXT.lead(city, peakMonth);
-  tiles($('#tiles'), [
-    [names.median, money(city.median), notes.median(percent(city.medianYear))],
-    [names.year, percent(city.year), notes.year],
-    [names.peak, percent(city.peak), notes.peak(peakMonth)],
-    [names.sales, number(city.sales), notes.sales(percent(city.salesYear))],
-  ]);
-}
-
-function drawRateTiles() {
-  const { ocr, loans } = rates, { tiles: names, tileNotes: notes } = TEXT;
-  const changed = ocr.changed && { ...ocr.changed, from: interest(ocr.changed.from), up: ocr.changed.to > ocr.changed.from };
-  const loan = key => {
-    const values = loans.values[key].filter(v => v != null);
-    return [names[key], interest(values.at(-1)), notes.loan(interest(values.at(-13)))];
-  };
-  $('#loan-month').textContent = TEXT.month(monthDate(loans.latest));
-  tiles($('#rate-tiles'), [
-    [names.ocr, interest(ocr.values.findLast(v => v != null)),
-      changed ? notes.ocrChanged(changed, new Date(changed.date)) : notes.ocr(TEXT.month(monthDate(ocr.latest)))],
-    loan('oneYear'), loan('twoYear'), loan('floating'),
-  ]);
-}
-
-/** Round steps that split the range into about five parts. */
-function ticks(low, high) {
-  const rough = (high - low) / 5, power = 10 ** Math.floor(Math.log10(rough));
-  const step = [1, 2, 5, 10].map(m => m * power).find(s => s >= rough);
-  const values = [];
-  for (let v = Math.ceil(low / step) * step; v <= high; v += step) values.push(v);
-  return values;
-}
-
-/** Axes shared by every chart. Returns the empty chart and its scales. */
-function frame(box, label, { low, high, first, months, yearStep = 5, unit = '' }) {
-  const width = box.clientWidth;
-  const x = i => MARGIN.left + (i / (months - 1)) * (width - MARGIN.left - MARGIN.right);
-  const y = v => HEIGHT - MARGIN.bottom - ((v - low) / (high - low)) * (HEIGHT - MARGIN.top - MARGIN.bottom);
-  const chart = svg('svg', { viewBox: `0 0 ${width} ${HEIGHT}`, height: HEIGHT, role: 'img', 'aria-label': label });
-  const text = (content, attributes) => {
-    const node = svg('text', attributes);
-    node.textContent = content;
-    chart.append(node);
-  };
-  for (const v of ticks(low, high)) {
-    chart.append(svg('line', { class: 'grid', x1: MARGIN.left, x2: width - MARGIN.right, y1: y(v), y2: y(v) }));
-    text(number(v) + unit, { x: MARGIN.left - 8, y: y(v) + 4, 'text-anchor': 'end' });
+  for (const button of document.querySelectorAll('#metrics button')) {
+    const { metric } = button.dataset;
+    const now = valuesOf(state.area, metric).at(-1), yearly = change(state.area, metric);
+    const arrow = el('i', { className: yearly < 0 ? 'fall' : 'rise' }, yearly < 0 ? '▼' : '▲');
+    const content = metric === 'index'
+      ? [signed(yearly), TEXT.indexNote(now == null ? null : (100 - now).toFixed(1))]
+      : [METRICS[metric].format(now), yearly == null ? TEXT.noChange : TEXT.yearly(signed(yearly))];
+    button.replaceChildren(
+      el('span', {}, TEXT.metrics[metric].name + (metric === 'index' ? '' : TEXT.period(state.area === CITY ? 3 : 12))), el('b', {}, content[0]),
+      el('span', { className: 'muted' }, ...(yearly == null || metric === 'index' ? [] : [arrow, ' ']), content[1]),
+    );
+    button.setAttribute('aria-pressed', metric === state.metric);
   }
-  for (let i = 0; i < months; i++) {
-    const date = monthDate(first, i);
-    if (date.getUTCMonth() === 0 && date.getUTCFullYear() % yearStep === 0) {
-      text(date.getUTCFullYear(), { x: x(i), y: HEIGHT - 6, 'text-anchor': 'middle' });
+}
+
+function drawCharts() {
+  const { format, axis } = METRICS[state.metric], text = TEXT.metrics[state.metric];
+  const name = areaName(state.area);
+  const values = valuesOf(state.area, state.metric).slice(YEAR), yearly = changes(state.area, state.metric);
+  $('#chart-heading').textContent = TEXT.heading(name, text.name);
+  $('#metric-note').textContent = text.note;
+  $('#level-heading').textContent = text.level;
+
+  const months = i => el('b', {}, TEXT.month(monthDate(data.first, i + YEAR)));
+  const options = { first: monthDate(data.first, YEAR).toISOString().slice(0, 7), yearStep: 2 };
+  if (values.some(v => v != null)) {
+    drawLines($('#level'), {
+      ...options, right: 84, axis, label: TEXT.levelLabel(name, text.name),
+      series: [{ colour: 'main', values, end: values.at(-1) == null ? '' : format(values.at(-1)) }],
+      tip: i => [months(i), el('div', {}, format(values[i]))],
+    });
+  } else $('#level').replaceChildren(el('p', { className: 'muted' }, TEXT.noData));
+  if (yearly.some(v => v != null)) {
+    drawChanges($('#change'), {
+      ...options, right: 60, axis: v => signed(v, 0), label: TEXT.changeLabel(name, text.name),
+      values: yearly, end: yearly.at(-1) == null ? '' : signed(yearly.at(-1)),
+      tip: i => [months(i), el('div', {}, TEXT.yearly(signed(yearly[i])))],
+    });
+  } else $('#change').replaceChildren(el('p', { className: 'muted' }, TEXT.noData));
+}
+
+/** The latest yearly change of every board, largest rise first, boards without one last. */
+function ranking() {
+  return boards().map(board => ({ board, value: change(board, state.metric) }))
+    .sort((a, b) => (a.value == null) - (b.value == null) || b.value - a.value);
+}
+
+function drawRanks(rows) {
+  const known = rows.map(r => r.value).filter(v => v != null);
+  const low = Math.min(0, ...known), high = Math.max(0, ...known), span = high - low;
+  const focused = document.activeElement?.closest('#ranks button')?.dataset.board;
+  $('#ranks').replaceChildren(...rows.map(({ board, value }) => {
+    const track = el('span', { className: 'track' });
+    if (value != null) {
+      const bar = el('i', { className: value < 0 ? 'fall' : 'rise' });
+      bar.style.left = `${((Math.min(0, value) - low) / span) * 100}%`;
+      bar.style.width = `${(Math.abs(value) / span) * 100}%`;
+      track.append(bar);
     }
-  }
-  return { chart, x, y, width, months };
+    const button = el('button', { type: 'button' }, el('span', {}, board), track, el('span', {}, signed(value)));
+    button.dataset.board = board;
+    button.setAttribute('aria-pressed', board === state.area);
+    button.onclick = () => select(board === state.area ? CITY : board);
+    return button;
+  }));
+  if (focused) $(`#ranks [data-board="${focused}"]`).focus({ preventScroll: true });
 }
 
-/** Shows a tooltip for the month nearest the pointer. */
-function track(box, { chart, width, months }, content, mark) {
+function drawMap(rows) {
+  const box = $('#map');
+  const most = Math.max(...rows.map(r => Math.abs(r.value ?? 0)));
+  const framed = boards().filter(b => !REMOTE.includes(b)).map(b => shapes[b]);
+  const width = box.clientWidth;
+  const { height, path: outline } = fitMap(framed, width, natural => Math.min(560, natural));
+  const map = svg('svg', {
+    viewBox: `0 0 ${width} ${height}`, height, role: 'img', 'aria-label': TEXT.mapLabel(TEXT.metrics[state.metric].name),
+  });
   const tip = el('div', { className: 'tip', hidden: true });
-  const move = event => {
-    const left = event.clientX - box.getBoundingClientRect().left;
-    const position = (left - MARGIN.left) / (width - MARGIN.left - MARGIN.right);
-    const i = Math.max(0, Math.min(months - 1, Math.round(position * (months - 1))));
-    tip.replaceChildren(...content(i));
-    tip.hidden = false;
-    mark(i);
-    tip.style.left = `${left + 14 + tip.offsetWidth > width ? Math.max(0, left - tip.offsetWidth - 14) : left + 14}px`;
-    tip.style.top = `${MARGIN.top}px`;
-  };
-  chart.onpointermove = chart.onpointerdown = move;
-  chart.onpointerleave = () => { tip.hidden = true; mark(null); };
-  box.replaceChildren(chart, tip);
-}
-
-/** A line chart with a cursor. Each series has a name, a colour class and one value per month. */
-function drawLines(box, label, series, range, format) {
-  const chartFrame = frame(box, label, range);
-  const { chart, x, y } = chartFrame;
-  for (const { colour, values } of series) {
-    let path = '', pen = 'M';
-    values.forEach((v, i) => {
-      if (v == null) { pen = 'M'; return; }
-      path += `${pen}${x(i).toFixed(1)},${y(v).toFixed(1)}`;
-      pen = 'L';
-    });
-    chart.append(svg('path', { class: `line ${colour}`, d: path }));
+  for (const { board, value } of rows) {
+    const path = svg('path', { d: outline(shapes[board]), class: `${value == null ? 'unknown' : ''} ${board === state.area ? 'selected' : ''}` });
+    path.style.fill = value == null ? 'transparent'
+      : `color-mix(in oklab, var(--${value < 0 ? 'fall' : 'rise'}) ${(Math.abs(value) / most) * 100}%, var(--same))`;
+    path.onpointermove = path.onpointerdown = event => {
+      tip.replaceChildren(el('b', {}, board), el('div', {}, value == null ? TEXT.noChange : TEXT.yearly(signed(value))));
+      tip.hidden = false;
+      placeTip(tip, event, box);
+    };
+    path.onpointerleave = () => { tip.hidden = true; };
+    path.onclick = () => select(board === state.area ? CITY : board);
+    map.append(path);
   }
-  const cursor = svg('line', { class: 'cursor', y1: MARGIN.top, y2: HEIGHT - MARGIN.bottom, visibility: 'hidden' });
-  const dots = series.map(({ colour }) => svg('circle', { class: `dot ${colour}`, r: 5, visibility: 'hidden' }));
-  chart.append(cursor, ...dots);
-
-  track(box, chartFrame,
-    i => [el('b', {}, TEXT.month(monthDate(range.first, i))),
-      ...series.map(({ name, values }) => el('div', {}, `${name}: ${format(values[i])}`))],
-    i => {
-      cursor.setAttribute('visibility', i == null ? 'hidden' : 'visible');
-      if (i != null) { cursor.setAttribute('x1', x(i)); cursor.setAttribute('x2', x(i)); }
-      dots.forEach((dot, k) => {
-        const v = i == null ? null : series[k].values[i];
-        dot.setAttribute('visibility', v == null ? 'hidden' : 'visible');
-        if (v != null) { dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(v)); }
-      });
-    });
-}
-
-const key = series => series.map(({ name, colour }) => el('span', { className: colour }, el('i'), name));
-
-function drawPrices() {
-  const series = (state.area === CITY ? [CITY] : [CITY, state.area]).filter(a => data.index[a]).map(area => (
-    { name: areaName(area), colour: area === CITY ? 'city' : 'board', values: data.index[area] }));
-  const [low, high] = extent(series.flatMap(s => s.values).filter(v => v != null));
-  const range = {
-    low: Math.floor(low / 100) * 100, high: Math.ceil(high / 100) * 100, first: data.first, months: series[0].values.length,
-  };
-  drawLines($('#prices'), TEXT.priceLabel(areaName(state.area)), series, range, v => `${TEXT.index} ${number(v)}`);
-  const current = data.index[state.area]?.at(-1) != null;
-  $('#price-key').replaceChildren(...(series.length > 1 ? key(series) : []), ...(current ? [] : [TEXT.noIndex(state.area)]));
+  map.append(...map.querySelectorAll('.selected')); // drawn last so its outline is not covered
+  box.replaceChildren(map, tip);
+  $('#scale').replaceChildren(el('span', {}, signed(-most)), el('i'), el('span', {}, signed(most)));
 }
 
 function drawRates() {
   const { oneYear, floating } = rates.loans.values;
-  const series = [
-    { name: TEXT.tiles.floating, colour: 'floating', values: floating },
-    { name: TEXT.tiles.oneYear, colour: 'board', values: oneYear },
-    { name: TEXT.tiles.ocr, colour: 'city', values: rates.ocr.values },
-  ];
-  const high = Math.ceil(Math.max(...series.flatMap(s => s.values)));
-  drawLines($('#rates'), TEXT.ratesLabel, series, { low: 0, high, first: rates.first, months: oneYear.length, yearStep: 1, unit: '%' }, interest);
-  $('#rate-key').replaceChildren(...key(series));
-}
-
-function drawSales() {
-  const box = $('#sales');
-  const values = data.sales[state.area];
-  const chartFrame = frame(box, TEXT.salesLabel(areaName(state.area)), {
-    low: 0, high: Math.max(...values) * 1.05, first: data.first, months: values.length,
+  const latest = values => values.findLast(v => v != null);
+  const series = [['floating', floating], ['oneYear', oneYear], ['ocr', rates.ocr.values]].map(([key, values]) => (
+    { name: TEXT.rates[key], colour: key, values, end: `${TEXT.rates[key]} ${interest(latest(values))}` }));
+  drawLines($('#rates'), {
+    first: rates.first, yearStep: $('#rates').clientWidth < 500 ? 2 : 1, right: 140, axis: v => `${v}%`, label: TEXT.ratesLabel, series,
+    tip: i => [el('b', {}, TEXT.month(monthDate(rates.first, i))),
+      ...series.map(({ name, values }) => el('div', {}, `${name}: ${interest(values[i])}`))],
   });
-  const { chart, x, y, months } = chartFrame;
-  // Each value covers three months, so one bar per quarter avoids counting a sale twice.
-  const barWidth = Math.max(1, x(3) - x(0) - 2);
-  const bars = new Map();
-  for (let i = months - 1; i >= 0; i -= 3) {
-    const left = Math.max(MARGIN.left, x(i) - barWidth);
-    const bar = svg('rect', {
-      class: state.area === CITY ? 'city' : 'board', x: left, width: x(i) - left, y: y(values[i]), height: y(0) - y(values[i]), rx: 1,
-    });
-    bars.set(i, bar);
-    chart.append(bar);
-  }
-  const quarter = i => Math.min(months - 1, i + ((months - 1 - i) % 3));
-  track(box, chartFrame,
-    i => [el('div', {}, TEXT.sold(number(values[quarter(i)]), TEXT.month(monthDate(data.first, quarter(i)))))],
-    i => bars.forEach((bar, k) => bar.classList.toggle('active', i != null && k === quarter(i))));
+  const { changed } = rates.ocr;
+  $('#rates-note').textContent = TEXT.ratesNote(
+    TEXT.month(monthDate(rates.loans.latest)),
+    changed && { from: interest(changed.from), to: interest(changed.to), up: changed.to > changed.from, date: new Date(changed.date) },
+  );
 }
 
 function drawTable() {
-  const rows = data.boards.toSorted((a, b) => {
+  const rows = Object.keys(data.areas).map(area => {
+    const peak = valuesOf(area, 'index').at(-1);
+    return {
+      area, index: change(area, 'index'), peak: peak == null ? null : peak - 100,
+      median: valuesOf(area, 'median').at(-1), medianYear: change(area, 'median'),
+      sales: valuesOf(area, 'sales').at(-1), salesYear: change(area, 'sales'),
+    };
+  }).sort((a, b) => {
     const p = a[state.sort], q = b[state.sort];
     if (p == null || q == null) return (p == null) - (q == null);
     return state.direction * (typeof p === 'string' ? p.localeCompare(q, 'en') : p - q);
   });
-  $('#rows').replaceChildren(...rows.map(r => {
-    const pick = el('button', { type: 'button' }, r.board);
-    pick.onclick = () => select(r.board);
-    const row = el('tr', {}, el('td', {}, pick),
-      ...[money(r.median), percent(r.year), percent(r.decade), percent(r.peak), number(r.sales)].map(t => el('td', {}, t)));
-    if (r.board === state.area) row.setAttribute('aria-current', 'true');
-    return row;
-  }));
+  $('#rows').replaceChildren(...rows.map(r => el('tr', {}, ...[
+    areaName(r.area), signed(r.index), signed(r.peak), money(r.median), signed(r.medianYear), number(r.sales), signed(r.salesYear),
+  ].map(text => el('td', {}, text)))));
   $('#columns').replaceChildren(...Object.entries(TEXT.columns).map(([key, name]) => {
     const active = state.sort === key;
     const button = el('button', { type: 'button' }, name + (active ? (state.direction > 0 ? ' ▲' : ' ▼') : ''));
     button.onclick = () => {
-      state.direction = active ? -state.direction : key === 'board' ? 1 : -1;
+      state.direction = active ? -state.direction : 1;
       state.sort = key;
       drawTable();
+      $('#columns [aria-sort] button').focus();
     };
     const header = el('th', {}, button);
     if (active) header.setAttribute('aria-sort', state.direction > 0 ? 'ascending' : 'descending');
@@ -213,30 +194,40 @@ function drawTable() {
   }));
 }
 
-function drawCharts() {
-  drawPrices();
-  drawSales();
+function draw() {
+  const rows = ranking();
+  $('#area').value = state.area;
+  $('#ranks-heading').textContent = TEXT.ranksHeading(TEXT.metrics[state.metric].name);
+  drawTiles();
+  drawCharts();
+  drawRanks(rows);
+  drawMap(rows);
 }
 
 function select(area) {
   state.area = area;
-  $('#area').value = area;
-  drawCharts();
-  drawTable();
+  draw();
 }
 
 run(async () => {
-  [data, rates] = await Promise.all(['market', 'rates'].map(
+  [data, rates, shapes] = await Promise.all(['market', 'rates', 'shapes'].map(
     name => loadJson(new URL(`data/${name}.json`, import.meta.url)),
   ));
-  for (const node of document.querySelectorAll('[data-latest]')) node.textContent = TEXT.month(monthDate(data.latest));
-  const names = data.boards.map(b => b.board).toSorted((a, b) => a.localeCompare(b, 'en'));
+  $('#latest').textContent = TEXT.month(monthDate(data.latest));
+  const names = boards().sort((a, b) => a.localeCompare(b, 'en'));
   $('#area').replaceChildren(new Option(TEXT.city, CITY), ...names.map(n => new Option(n, n)));
   $('#area').onchange = event => select(event.target.value);
-  drawTiles();
-  drawRateTiles();
+  $('#metrics').replaceChildren(...Object.keys(METRICS).map(metric => {
+    const button = el('button', { type: 'button' });
+    button.dataset.metric = metric;
+    button.onclick = () => { state.metric = metric; draw(); };
+    return button;
+  }));
+  drawLead();
+  draw();
   drawRates();
-  select(CITY);
-  onWidthChange($('#prices'), drawCharts);
+  drawTable();
+  onWidthChange($('#level'), drawCharts);
+  onWidthChange($('#map'), () => drawMap(ranking()));
   onWidthChange($('#rates'), drawRates);
 });

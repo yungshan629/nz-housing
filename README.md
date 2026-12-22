@@ -2,7 +2,7 @@
 
 Auckland housing research for home buyers, built on public data.
 
-- **Market snapshot** (home page): house price index, median sale price and sales, for Auckland and its 21 local boards, plus the Official Cash Rate and average home loan rates.
+- **Market snapshot** (home page): charts of house prices, median sale price and sales for Auckland and its 21 local boards, with a ranking and a map of yearly changes, plus the Official Cash Rate and average home loan rates.
 - **Crime by area**: reported crime across the 21 local boards and 407 small areas.
 
 The site is in English and Traditional Chinese. More pages (flood and landslide risk, area pages) will follow.
@@ -33,6 +33,8 @@ python -m pipeline.crime.build
 
 The Reserve Bank does not allow automated downloads. Before `pipeline.rates.build`, save its B2 monthly file and B30 file into `data/rbnz/` by hand, and add any later OCR decision to `RECENT_DECISIONS` in that script.
 
+The outlines on the market map change only when the boundaries do. To redraw them, run `python -m pipeline.crime.download` and then `python -m pipeline.market.shapes`.
+
 Other raw files go to `data/raw/`, which is not committed.
 
 ## Run the site locally
@@ -45,7 +47,7 @@ npx wrangler dev
 
 Market snapshot:
 
-- Price changes use the three-month rolling house price index. Median prices cover three months for Auckland and 12 months for local boards.
+- Price changes use the three-month rolling house price index. Median prices and sales cover three months for Auckland and 12 months for local boards.
 - Data lags by about three months, and recent sales counts are revised up as councils report late sales.
 
 Crime by area:

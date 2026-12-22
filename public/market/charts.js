@@ -1,0 +1,112 @@
+/** Line and bar charts over months, with a tooltip for the month under the pointer. */
+import { el, svg } from '/shared/dom.js';
+
+const HEIGHT = 260;
+const TOP = 12, BOTTOM = 24, LEFT = 48;
+
+/** The date `offset` months after a 'YYYY-MM' month. */
+export function monthDate(month, offset = 0) {
+  const [year, m] = month.split('-').map(Number);
+  return new Date(Date.UTC(year, m - 1 + offset));
+}
+
+/** Round axis values covering the range, about five of them. */
+function ticks(low, high) {
+  const rough = (high - low) / 4, power = 10 ** Math.floor(Math.log10(rough));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * power).find(s => s >= rough);
+  const from = Math.floor(low / step), to = Math.ceil(high / step);
+  return Array.from({ length: to - from + 1 }, (_, i) => (from + i) * step);
+}
+
+/**
+ * An empty chart and its scales. `right` is the space kept for labels at the line ends,
+ * and `values` decides the range of the vertical axis.
+ */
+function frame(box, { label, first, months, values, right, yearStep, axis }) {
+  const width = box.clientWidth;
+  const levels = ticks(Math.min(...values), Math.max(...values));
+  const low = levels[0], high = levels.at(-1);
+  const x = i => LEFT + (i / (months - 1)) * (width - LEFT - right);
+  const y = v => HEIGHT - BOTTOM - ((v - low) / (high - low)) * (HEIGHT - TOP - BOTTOM);
+  const chart = svg('svg', { viewBox: `0 0 ${width} ${HEIGHT}`, height: HEIGHT, role: 'img', 'aria-label': label });
+  const text = (content, attributes) => {
+    const node = svg('text', attributes);
+    node.textContent = content;
+    chart.append(node);
+  };
+  for (const v of levels) {
+    chart.append(svg('line', { class: v === 0 ? 'zero' : 'grid', x1: LEFT, x2: width - right, y1: y(v), y2: y(v) }));
+    text(axis(v), { x: LEFT - 8, y: y(v) + 4, 'text-anchor': 'end' });
+  }
+  for (let i = 0; i < months; i++) {
+    const date = monthDate(first, i);
+    if (date.getUTCMonth() === 0 && date.getUTCFullYear() % yearStep === 0) {
+      text(date.getUTCFullYear(), { x: x(i), y: HEIGHT - 6, 'text-anchor': 'middle' });
+    }
+  }
+  return { box, chart, text, x, y, width, right, months };
+}
+
+/** Shows a tooltip for the month nearest the pointer; `mark` highlights that month. */
+function track({ box, chart, width, right, months }, content, mark) {
+  const tip = el('div', { className: 'tip', hidden: true });
+  chart.onpointermove = chart.onpointerdown = event => {
+    const left = event.clientX - box.getBoundingClientRect().left;
+    const position = (left - LEFT) / (width - LEFT - right);
+    const i = Math.max(0, Math.min(months - 1, Math.round(position * (months - 1))));
+    tip.replaceChildren(...content(i));
+    tip.hidden = false;
+    tip.style.left = `${left + 14 + tip.offsetWidth > width ? Math.max(0, left - tip.offsetWidth - 14) : left + 14}px`;
+    tip.style.top = `${TOP}px`;
+    mark(i);
+  };
+  chart.onpointerleave = () => { tip.hidden = true; mark(null); };
+  box.replaceChildren(chart, tip);
+}
+
+/** Lines with their last value written at the end. Each series has a colour class, values and an end label. */
+export function drawLines(box, { series, tip, ...options }) {
+  const plot = frame(box, { months: series[0].values.length, values: series.flatMap(s => s.values).filter(v => v != null), ...options });
+  const { chart, text, x, y, width, right } = plot;
+  for (const { colour, values, end } of series) {
+    let path = '', pen = 'M';
+    values.forEach((v, i) => {
+      if (v == null) { pen = 'M'; return; }
+      path += `${pen}${x(i).toFixed(1)},${y(v).toFixed(1)}`;
+      pen = 'L';
+    });
+    chart.append(svg('path', { class: `line ${colour}`, d: path }));
+    const last = values.findLastIndex(v => v != null);
+    chart.append(svg('circle', { class: `dot ${colour}`, r: 4, cx: x(last), cy: y(values[last]) }));
+    if (end) text(end, { class: 'end', x: width - right + 10, y: y(values[last]) + 4 });
+  }
+  const cursor = svg('line', { class: 'cursor', y1: TOP, y2: HEIGHT - BOTTOM, visibility: 'hidden' });
+  const dots = series.map(({ colour }) => svg('circle', { class: `dot ${colour}`, r: 5, visibility: 'hidden' }));
+  chart.append(cursor, ...dots);
+  track(plot, tip, i => {
+    cursor.setAttribute('visibility', i == null ? 'hidden' : 'visible');
+    if (i != null) { cursor.setAttribute('x1', x(i)); cursor.setAttribute('x2', x(i)); }
+    dots.forEach((dot, k) => {
+      const v = i == null ? null : series[k].values[i];
+      dot.setAttribute('visibility', v == null ? 'hidden' : 'visible');
+      if (v != null) { dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(v)); }
+    });
+  });
+}
+
+/** One bar a month, above or below zero, with the last value written beside it. */
+export function drawChanges(box, { values, end, tip, ...options }) {
+  const plot = frame(box, { months: values.length, values: [0, ...values.filter(v => v != null)], ...options });
+  const { chart, text, x, y, width, right } = plot;
+  const step = x(1) - x(0), barWidth = step > 3 ? step - 1 : step * .75;
+  const bars = values.map((v, i) => {
+    const bar = svg('rect', {
+      class: v < 0 ? 'fall' : 'rise', x: x(i) - barWidth / 2, width: barWidth,
+      y: y(Math.max(0, v)), height: Math.abs(y(v) - y(0)),
+    });
+    chart.append(bar);
+    return bar;
+  });
+  if (end) text(end, { class: 'end', x: width - right + 8, y: y(values.at(-1)) + 4 });
+  track(plot, tip, i => bars.forEach((bar, k) => bar.classList.toggle('active', k === i)));
+}

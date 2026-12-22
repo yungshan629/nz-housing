@@ -13,6 +13,7 @@ from shapely import STRtree, coverage_simplify, make_valid
 from shapely.geometry import shape
 
 from pipeline.config import PUBLIC, RAW
+from pipeline.shapes import rings
 
 OUT = PUBLIC / "crime" / "data"
 
@@ -117,15 +118,6 @@ def build_areas(police, population, jobs):
         shapes.append(outline)
     outlines = {r["code"]: rings(s) for r, s in zip(rows, coverage_simplify(shapes, SIMPLIFY_DEGREES))}
     return rows, outlines
-
-
-def rings(geometry):
-    """Outer rings only, without slivers, rounded to about 10 m."""
-    parts = getattr(geometry, "geoms", [geometry])
-    return [
-        [[round(x, 4), round(y, 4)] for x, y in p.exterior.coords]
-        for p in parts if p.geom_type == "Polygon" and p.area > 2e-6
-    ]
 
 
 def write(name, data):

@@ -2,68 +2,94 @@
 const EN_MONTH = new Intl.DateTimeFormat('en-NZ', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const EN_DAY = new Intl.DateTimeFormat('en-NZ', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const size = percent => Math.abs(percent).toFixed(1);
+const direction = x => Math.sign(Math.round(x * 100));
 
 export const STRINGS = {
   en: {
     month: date => EN_MONTH.format(date),
     city: 'All Auckland',
     noValue: '–',
-    lead: ({ year, peak }, peakMonth) => {
-      const past = year === 0 ? 'the same as a year earlier' : `${size(year)}% ${year < 0 ? 'lower' : 'higher'} than a year earlier`;
-      return `Auckland house prices were ${past}${peak < 0 ? ` and ${size(peak)}% below their peak in ${peakMonth}` : ', a record high'}.`;
+    lead: (prices, rate, rateBefore) => {
+      const p = direction(prices), r = direction(rate - rateBefore);
+      const price = p ? `${size(prices)}% ${p < 0 ? 'lower' : 'higher'} than` : 'the same as';
+      const loans = r ? `${r < 0 ? 'lower' : 'higher'}` : 'unchanged';
+      return `Auckland house prices are ${price} a year ago, ${p * r < 0 ? 'but' : 'and'} mortgage rates are ${loans}: `
+        + `the average 1-year fixed rate is ${rate.toFixed(2)}%, compared with ${rateBefore.toFixed(2)}% a year earlier.`;
     },
-    tiles: {
-      median: 'Median sale price', year: 'Prices over one year', peak: 'Prices since the peak', sales: 'Homes sold in three months',
-      ocr: 'Official Cash Rate (OCR)', oneYear: '1-year fixed', twoYear: '2-year fixed', floating: 'Floating',
+    metrics: {
+      index: {
+        name: 'House prices', level: 'Price index (highest point = 100)',
+        note: 'The house price index allows for which homes were sold, so it shows price change better than the median does.',
+      },
+      median: {
+        name: 'Median sale price', level: 'Median sale price',
+        note: 'Half of homes sold for more than this and half for less. It also moves when the mix of homes sold changes. Auckland covers three months, a local board 12 months.',
+      },
+      sales: {
+        name: 'Homes sold', level: 'Homes sold',
+        note: 'Auckland covers three months, a local board 12 months. The latest count will probably rise as councils send in late sales.',
+      },
     },
-    tileNotes: {
-      median: change => `${change} from a year earlier`,
-      year: 'house price index',
-      peak: month => `peak in ${month}`,
-      sales: change => `${change} from a year earlier, likely to be revised up`,
-      ocr: month => `at the end of ${month}`,
-      ocrChanged: ({ from, up }, date) => `${up ? 'raised' : 'cut'} from ${from} on ${EN_DAY.format(date)}`,
-      loan: yearAgo => `${yearAgo} a year earlier`,
-    },
-    columns: {
-      board: 'Local board', median: 'Median price', year: '1 year', decade: '10 years', peak: 'From peak', sales: 'Sales',
-    },
-    priceLabel: area => `Line chart of the house price index for ${area} over 20 years. The table below has the main changes.`,
-    salesLabel: area => `Bar chart of homes sold in ${area} in each three-month period over 20 years.`,
+    indexNote: below => (below == null ? 'too few sales for an index' : `in one year; ${Number(below) ? `${below}% below the highest point` : 'at the highest point'}`),
+    period: months => `, ${months} months`,
+    yearly: change => `${change} in one year`,
+    noChange: 'too few sales to compare',
+    noData: 'There are too few sales here to draw this chart.',
+    heading: (area, metric) => `${metric}: ${area}`,
+    ranksHeading: metric => `${metric}: change in one year by local board`,
+    shortMoney: v => (v >= 1e6 ? `$${(v / 1e6).toFixed(v % 1e5 ? 2 : 1)}m` : `$${v / 1e3}k`),
+    levelLabel: (area, metric) => `Line chart: ${metric}, ${area}, over ten years. The table below has the latest figures.`,
+    changeLabel: (area, metric) => `Bar chart: ${metric}, ${area}, change from a year earlier for each month over ten years.`,
+    mapLabel: metric => `Map of local boards coloured by one-year change: ${metric}. The bars beside it show the same figures.`,
+    rates: { ocr: 'OCR', oneYear: '1-year fixed', floating: 'Floating' },
     ratesLabel: 'Line chart of the Official Cash Rate and average floating and one-year fixed home loan rates since April 2021.',
-    noIndex: area => `There are too few sales in ${area} for a price index.`,
-    index: 'index',
-    sold: (n, month) => `${n} sold in the three months to ${month}`,
+    ratesNote: (month, ocr) => `${ocr ? `The Reserve Bank ${ocr.up ? 'raised' : 'cut'} the Official Cash Rate (OCR) from ${ocr.from} to ${ocr.to} on ${EN_DAY.format(ocr.date)}. ` : ''}`
+      + `Home loan rates are averages for new loans up to ${month}. A bank may offer you a different rate.`,
+    columns: {
+      area: 'Area', index: 'Prices, 1 year', peak: 'From highest', median: 'Median price', medianYear: 'Median, 1 year', sales: 'Sales', salesYear: 'Sales, 1 year',
+    },
   },
   zh: {
     month: date => `${date.getUTCFullYear()} 年 ${date.getUTCMonth() + 1} 月`,
     city: '全奧克蘭',
     noValue: '－',
-    lead: ({ year, peak }, peakMonth) => {
-      const past = year === 0 ? '和一年前相同' : `比一年前${year < 0 ? '低' : '高'} ${size(year)}%`;
-      return `奧克蘭房價${past}，${peak < 0 ? `比 ${peakMonth}的高點低 ${size(peak)}%` : '創下新高'}。`;
+    lead: (prices, rate, rateBefore) => {
+      const p = direction(prices), r = direction(rate - rateBefore);
+      const price = p ? `比一年前${p < 0 ? '低' : '高'} ${size(prices)}%` : '和一年前相同';
+      const loans = r ? `比一年前${r < 0 ? '低' : '高'}` : '和一年前相同';
+      return `奧克蘭房價${price}，${p * r < 0 ? '但' : ''}房貸利率${loans}：一年固定平均 ${rate.toFixed(2)}%，一年前是 ${rateBefore.toFixed(2)}%。`;
     },
-    tiles: {
-      median: '成交價中位數', year: '一年來的房價', peak: '和高點相比', sales: '三個月成交量',
-      ocr: '官方利率（OCR）', oneYear: '一年固定', twoYear: '兩年固定', floating: '浮動',
+    metrics: {
+      index: {
+        name: '房價漲跌', level: '房價指數（最高點 = 100）',
+        note: '房價指數會調整賣出房子的組成，比中位數更能看出房價漲跌。',
+      },
+      median: {
+        name: '成交價中位數', level: '成交價中位數',
+        note: '一半的房子賣得比這個價格高，一半比較低。賣出的房子組成改變時，它也會跟著變。全奧克蘭看三個月，各區看 12 個月。',
+      },
+      sales: {
+        name: '成交量', level: '成交戶數',
+        note: '全奧克蘭看三個月，各區看 12 個月。議會會陸續補送成交紀錄，最新的數字之後多半會增加。',
+      },
     },
-    tileNotes: {
-      median: change => `比一年前 ${change}`,
-      year: '房價指數',
-      peak: month => `高點在 ${month}`,
-      sales: change => `比一年前 ${change}，之後可能上修`,
-      ocr: month => `${month}底`,
-      ocrChanged: ({ from, up }, date) => `${date.getUTCMonth() + 1} 月 ${date.getUTCDate()} 日從 ${from} ${up ? '調升' : '調降'}`,
-      loan: yearAgo => `一年前 ${yearAgo}`,
-    },
-    columns: {
-      board: '地區', median: '中位數', year: '1 年', decade: '10 年', peak: '和高點比', sales: '成交量',
-    },
-    priceLabel: area => `${area}過去 20 年房價指數折線圖，主要變化見下方表格`,
-    salesLabel: area => `${area}過去 20 年每三個月成交量長條圖`,
+    indexNote: below => (below == null ? '成交太少，沒有指數' : `一年來；${Number(below) ? `比最高點低 ${below}%` : '目前是最高點'}`),
+    period: months => `（${months} 個月）`,
+    yearly: change => `一年來 ${change}`,
+    noChange: '成交太少，無法比較',
+    noData: '這一區成交太少，畫不出這張圖。',
+    heading: (area, metric) => `${area}：${metric}`,
+    ranksHeading: metric => `${metric}：各區一年來的變化`,
+    shortMoney: v => `${v / 1e4} 萬`,
+    levelLabel: (area, metric) => `${area}過去十年${metric}折線圖，最新數字見下方表格`,
+    changeLabel: (area, metric) => `${area}過去十年每個月${metric}和一年前相比的長條圖`,
+    mapLabel: metric => `各區地圖，顏色代表${metric}一年來的變化，數字和旁邊的長條圖相同`,
+    rates: { ocr: '官方利率', oneYear: '一年固定', floating: '浮動' },
     ratesLabel: '2021 年 4 月以來官方利率、浮動和一年固定平均房貸利率折線圖',
-    noIndex: area => `${area} 成交太少，沒有房價指數。`,
-    index: '指數',
-    sold: (n, month) => `到 ${month}為止的三個月成交 ${n} 戶`,
+    ratesNote: (month, ocr) => `${ocr ? `央行（Reserve Bank）在 ${ocr.date.getUTCMonth() + 1} 月 ${ocr.date.getUTCDate()} 日把官方利率（OCR）從 ${ocr.from} ${ocr.up ? '調升' : '調降'}到 ${ocr.to}。` : ''}`
+      + `房貸利率是新房貸的平均，資料到 ${month}，銀行給你的利率可能不同。`,
+    columns: {
+      area: '地區', index: '房價 1 年', peak: '和最高點比', median: '中位數', medianYear: '中位數 1 年', sales: '成交量', salesYear: '成交量 1 年',
+    },
   },
 };

@@ -22,11 +22,11 @@ export async function loadJson(url) {
   return response.json();
 }
 
-/** Runs draw again whenever the element's width changes. */
+/** Runs draw again whenever the element is visible and its width changes. */
 export function onWidthChange(element, draw) {
   let width = element.clientWidth;
   new ResizeObserver(() => {
-    if (element.clientWidth === width) return;
+    if (!element.clientWidth || element.clientWidth === width) return;
     width = element.clientWidth;
     draw();
   }).observe(element);

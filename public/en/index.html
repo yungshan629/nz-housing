@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Auckland housing market snapshot</title>
-<meta name="description" content="Auckland house prices, sales and local board comparisons, from New Zealand government data.">
+<meta name="description" content="Charts of Auckland house prices, sales, local board changes and mortgage rates, from New Zealand government data.">
 <link rel="icon" href="data:,">
 <link rel="alternate" hreflang="en" href="/en/">
 <link rel="alternate" hreflang="zh-Hant" href="/zh/">
@@ -22,56 +22,65 @@
   </nav>
   <h1>Auckland housing market snapshot</h1>
   <p id="lead">—</p>
-  <p class="muted">Three months to <span data-latest>—</span>. Sales reach the government dataset about three months after they are agreed, so this is the latest month available.</p>
+  <p class="muted">House price and sales figures run to <span id="latest">—</span>. Sales reach the government dataset about three months after they are agreed, so this is the latest month available.</p>
 </header>
 
 <p id="error" role="alert" hidden>The data did not load. Please refresh the page.</p>
 
-<dl id="tiles" class="tiles"></dl>
+<section>
+  <div class="tools"><label for="area">Area</label><select id="area"></select></div>
+  <div id="metrics" role="group" aria-label="Choose what the charts show"></div>
+  <h2 id="chart-heading">—</h2>
+  <p id="metric-note" class="muted"></p>
+  <div class="pair">
+    <div>
+      <h3 id="level-heading">—</h3>
+      <div id="level" class="chart"></div>
+    </div>
+    <div>
+      <h3>Change from a year earlier</h3>
+      <div id="change" class="chart"></div>
+    </div>
+  </div>
+</section>
 
 <section>
-  <h2>Interest rates</h2>
-  <p class="muted">Average rates on new home loans in <span id="loan-month">—</span>, and the Official Cash Rate set by the Reserve Bank. A bank may offer you a different rate.</p>
-  <dl id="rate-tiles" class="tiles"></dl>
-  <div id="rate-key" class="key"></div>
+  <h2 id="ranks-heading">—</h2>
+  <p class="muted">Orange is a rise and blue is a fall. Select a local board to see its charts above. The map leaves out Great Barrier and most of Rodney, Franklin and Waiheke.</p>
+  <div class="pair">
+    <div id="ranks"></div>
+    <div>
+      <div id="map"></div>
+      <div id="scale"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Mortgage rates and the OCR</h2>
+  <p id="rates-note" class="muted"></p>
   <div id="rates" class="chart"></div>
 </section>
 
 <section>
-  <div class="tools pick"><label for="area">Show charts for</label><select id="area"></select></div>
-  <div class="columns">
-    <div>
-      <h2>House price index</h2>
-      <p class="muted">Three-month rolling index, where 2018 is about 1,000. It adjusts for the mix of homes sold, so it shows price change better than the median.</p>
-      <div id="price-key" class="key"></div>
-      <div id="prices" class="chart"></div>
+  <details>
+    <summary>All figures in a table</summary>
+    <p class="muted">Auckland’s median and sales cover three months, a local board’s cover 12. Price changes come from the house price index. Select a column heading to sort.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Figures by area"><table id="market"><thead><tr id="columns"></tr></thead><tbody id="rows"></tbody></table></div>
+  </details>
+  <details>
+    <summary>Before you rely on these numbers</summary>
+    <div class="notes">
+      <div><h3>Recent sales are still being counted</h3><p>Councils keep sending in late sales, and the whole series is revised every month. The latest sales figure will probably rise, so the fall from a year earlier may shrink.</p></div>
+      <div><h3>A median is not the price of a typical house</h3><p>The median moves when the mix of homes sold changes, for example when more apartments sell. Use the index to judge whether prices went up or down.</p></div>
+      <div><h3>Which sales are included</h3><p>Open-market sales of freehold houses, flats and apartments, dated by when the deal was agreed.</p></div>
+      <div><h3>Small boards jump around</h3><p>Great Barrier and Waiheke have too few sales for a current price index. A dash means there is no reliable figure.</p></div>
+      <div><h3>Average rates on new loans, not offers</h3><p>The Reserve Bank publishes these as weighted averages across new home loans. Use them to follow the direction of rates, then ask banks for your own quote.</p></div>
     </div>
-    <div>
-      <h2>Homes sold</h2>
-      <p class="muted">Each bar covers three months.</p>
-      <div id="sales" class="chart"></div>
-    </div>
-  </div>
+  </details>
 </section>
 
-<section>
-  <h2>21 local boards</h2>
-  <p class="muted">Median price and sales cover the 12 months to <span data-latest>—</span>. Price changes come from the house price index. Select a board to see its charts, or a column heading to sort.</p>
-  <div class="scroll" tabindex="0" role="region" aria-label="21 local boards"><table id="market"><thead><tr id="columns"></tr></thead><tbody id="rows"></tbody></table></div>
-</section>
-
-<section>
-  <h2>Before you rely on these numbers</h2>
-  <div class="notes">
-    <div><h3>Recent sales are still being counted</h3><p>Councils keep sending in late sales, and the whole series is revised every month. The latest sales figure will probably rise, so the fall from a year earlier may shrink.</p></div>
-    <div><h3>A median is not the price of a typical house</h3><p>The median moves when the mix of homes sold changes, for example when more apartments sell. Use the index to judge whether prices went up or down.</p></div>
-    <div><h3>Which sales are included</h3><p>Open-market sales of freehold houses, flats and apartments, dated by when the deal was agreed.</p></div>
-    <div><h3>Small boards jump around</h3><p>Great Barrier and Waiheke have too few sales for a current price index. A dash means there is no reliable figure.</p></div>
-    <div><h3>Average rates on new loans, not offers</h3><p>The Reserve Bank publishes these as weighted averages across new home loans. Use them to follow the direction of rates, then ask banks for your own quote.</p></div>
-  </div>
-</section>
-
-<footer class="muted">Source: <a href="https://www.hud.govt.nz/stats-and-insights/property-and-sales-statistics">Property and sales statistics</a>, Ministry for Cities, Environment, Regions and Transport (formerly the Ministry of Housing and Urban Development), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, based on council records held by Toitū Te Whenua Land Information New Zealand. Percentage changes are our own calculation. Interest rates: <a href="https://www.rbnz.govt.nz/statistics/series/data-file-index-page">Reserve Bank of New Zealand</a> (tables B2 and B30), source and copyright owner. <a href="https://github.com/yungshan629/nz-housing">Source code</a></footer>
+<footer class="muted">Source: <a href="https://www.hud.govt.nz/stats-and-insights/property-and-sales-statistics">Property and sales statistics</a>, Ministry for Cities, Environment, Regions and Transport (formerly the Ministry of Housing and Urban Development), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, based on council records held by Toitū Te Whenua Land Information New Zealand. Percentage changes are our own calculation. Interest rates: <a href="https://www.rbnz.govt.nz/statistics/series/data-file-index-page">Reserve Bank of New Zealand</a> (tables B2 and B30), source and copyright owner. Boundaries: <a href="https://www.stats.govt.nz">Stats NZ</a>. <a href="https://github.com/yungshan629/nz-housing">Source code</a></footer>
 </main>
 </body>
 </html>

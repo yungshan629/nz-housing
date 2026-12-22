@@ -1,4 +1,5 @@
 import { $, el, extent, language, loadJson, onWidthChange, run, svg } from '/shared/dom.js';
+import { fitMap, placeTip } from '/shared/map.js';
 import { STRINGS } from './strings.js';
 
 const TEXT = STRINGS[language];
@@ -7,7 +8,6 @@ const WEST = ['Henderson-Massey', 'Waitakere Ranges', 'Whau'];
 const WEST_KEY = 'west';
 const REMOTE = ['Great Barrier', 'Rodney', 'Franklin']; // left out when framing the whole-city map
 const MIN_RESIDENTS = 1000;
-const LATITUDE_SCALE = Math.cos((36.9 * Math.PI) / 180);
 
 const state = { kind: 'burglary', board: WEST_KEY, search: '', sort: 'burglary', direction: 1 };
 let boards, areas, shapes;
@@ -74,16 +74,10 @@ function tipContent(area) {
 function drawMap(cuts) {
   const box = $('#map');
   const framed = areas.filter(a => (state.board ? selected(a.board) : !REMOTE.includes(a.board) && a.pop >= MIN_RESIDENTS));
-  const points = framed.flatMap(a => shapes[a.code].flat());
-  const [west, east] = extent(points.map(p => p[0]));
-  const [south, north] = extent(points.map(p => p[1]));
-  const spanX = (east - west) * LATITUDE_SCALE, spanY = north - south;
-
-  const width = box.clientWidth, padding = 10;
-  const height = Math.min(620, Math.max(320, width * Math.min(1.15, spanY / spanX)));
-  const scale = Math.min((width - 2 * padding) / spanX, (height - 2 * padding) / spanY);
-  const x = lon => width / 2 + (lon - (west + east) / 2) * LATITUDE_SCALE * scale;
-  const y = lat => height / 2 - (lat - (south + north) / 2) * scale;
+  const width = box.clientWidth;
+  const { height, x, y, path: outline } = fitMap(
+    framed.map(a => shapes[a.code]), width, natural => Math.min(620, Math.max(320, Math.min(width * 1.15, natural))),
+  );
 
   const map = svg('svg', {
     viewBox: `0 0 ${width} ${height}`, height, role: 'img',
@@ -93,18 +87,12 @@ function drawMap(cuts) {
   const show = (event, area) => {
     tip.replaceChildren(...tipContent(area));
     tip.hidden = false;
-    const bounds = box.getBoundingClientRect();
-    const px = event.clientX - bounds.left, py = event.clientY - bounds.top;
-    const below = py + 14 + tip.offsetHeight <= height;
-    tip.style.left = `${Math.max(0, Math.min(px + 12, width - tip.offsetWidth - 4))}px`;
-    tip.style.top = `${below ? py + 14 : Math.max(0, py - tip.offsetHeight - 10)}px`;
+    placeTip(tip, event, box);
   };
 
   for (const area of areas) {
     const r = area[state.kind].rate;
-    const path = svg('path', {
-      d: shapes[area.code].map(ring => `M${ring.map(p => `${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join('L')}Z`).join(''),
-    });
+    const path = svg('path', { d: outline(shapes[area.code]) });
     path.style.fill = r == null ? 'transparent' : `var(--bin-${cuts.filter(c => r >= c).length})`;
     path.style.opacity = selected(area.board) ? 1 : 0.25;
     path.onpointermove = path.onpointerdown = event => show(event, area);

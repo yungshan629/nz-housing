@@ -1,7 +1,8 @@
 """Turn the property and sales workbook into the JSON the market page reads.
 
 House price index: three-month rolling series, because monthly values are noisy
-in small areas. Median prices: 3 months for Auckland, 12 months for local boards.
+in small areas. Median prices and sales: 3 months for Auckland, 12 months for
+local boards.
 """
 import json
 
@@ -11,7 +12,7 @@ from pipeline.config import PUBLIC, RAW
 
 OUT = PUBLIC / "market" / "data"
 CITY = "Auckland"
-YEARS = 20
+YEARS = 11  # ten on the charts, plus one to compare the first of them with
 INDEX = "house_price_index_all_quartiles"
 
 
@@ -30,58 +31,35 @@ def series(d, stat_type, column):
     return wide.reindex(pd.period_range(wide.index.min(), wide.index.max(), freq="M"))
 
 
-def change(now, before):
-    return None if pd.isna(now) or pd.isna(before) else round((now / before - 1) * 100, 1)
-
-
-def whole(value):
-    return None if pd.isna(value) else int(value)
+def whole(values):
+    return [None if pd.isna(v) else int(v) for v in values]
 
 
 if __name__ == "__main__":
     prices = load("House Price Index", [INDEX])
     sales = load("Sales", ["residential_sales", "median_sale_price"])
     index = series(prices, "3-Month rolling", INDEX)
-    sales_3m = series(sales, "3-Month rolling", "residential_sales")
-    sales_12m = series(sales, "12-Month rolling", "residential_sales")
-    median_3m = series(sales, "3-Month rolling", "median_sale_price")[CITY]
-    median_12m = series(sales, "12-Month rolling", "median_sale_price")
+    count, median = (
+        series(sales, "12-Month rolling", column).assign(**{CITY: series(sales, "3-Month rolling", column)[CITY]})
+        for column in ["residential_sales", "median_sale_price"]
+    )
 
-    latest = sales_3m.index[-1]
-    if not latest == index.index[-1] == sales_12m.index[-1]:
+    latest = count.index[-1]
+    if latest != index.index[-1]:
         raise RuntimeError("the sheets do not end in the same month")
     first = latest - YEARS * 12
 
-    boards = []
-    for board in sales_12m.columns.drop(CITY):
-        i = index[board] if board in index else pd.Series(index=index.index, dtype=float)
-        boards.append({
-            "board": board,
-            "median": whole(median_12m[board][latest]),
-            "sales": whole(sales_12m[board][latest]),
-            "year": change(i[latest], i[latest - 12]),
-            "decade": change(i[latest], i[latest - 120]),
-            "peak": change(i[latest], i.max()),
-        })
-
-    city = index[CITY]
-    data = {
-        "first": str(first),
-        "latest": str(latest),
-        "city": {
-            "median": whole(median_3m[latest]),
-            "medianYear": change(median_3m[latest], median_3m[latest - 12]),
-            "year": change(city[latest], city[latest - 12]),
-            "peak": change(city[latest], city.max()),
-            "peakMonth": str(city.idxmax()),
-            "sales": whole(sales_3m[CITY][latest]),
-            "salesYear": change(sales_3m[CITY][latest], sales_3m[CITY][latest - 12]),
-        },
-        "boards": boards,
-        "index": {area: [whole(v) for v in index[area][first:]] for area in index.columns},
-        "sales": {area: [whole(v) or 0 for v in sales_3m[area][first:]] for area in sales_3m.columns},
+    index = index.reindex(columns=count.columns)  # Great Barrier has no index
+    areas = {
+        area: {
+            "indexPeak": None if index[area].isna().all() else int(index[area].max()),
+            "index": whole(index[area][first:]),
+            "median": whole(median[area][first:]),
+            "sales": whole(count[area][first:]),
+        }
+        for area in count.columns
     }
     OUT.mkdir(parents=True, exist_ok=True)
     with open(OUT / "market.json", "w") as out:
-        json.dump(data, out, ensure_ascii=False, separators=(",", ":"))
-    print(f"built to {latest}: {data['city']}")
+        json.dump({"first": str(first), "latest": str(latest), "areas": areas}, out, ensure_ascii=False, separators=(",", ":"))
+    print(f"built to {latest}: {len(areas)} areas")
