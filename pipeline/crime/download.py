@@ -13,7 +13,6 @@ from pipeline.config import RAW
 
 POLICE_URL = "https://public.tableau.com/workbooks/VictimisationsTimeandPlace.twb"
 STATS_URL = "https://services2.arcgis.com/vKb0s8tBIA3bdocZ/arcgis/rest/services/"
-AUCKLAND_BBOX = "174.1,-37.35,175.6,-35.9"
 PAGE_SIZE = 500
 
 LAYERS = {
@@ -44,8 +43,7 @@ def download_layer(path, filename):
         query = urllib.parse.urlencode({
             "where": "1=1", "outFields": "*", "f": "geojson", "outSR": 4326,
             "resultOffset": len(features), "resultRecordCount": PAGE_SIZE,
-            "geometry": AUCKLAND_BBOX, "geometryType": "esriGeometryEnvelope", "inSR": 4326,
-            "spatialRel": "esriSpatialRelIntersects", "geometryPrecision": 5,
+            "geometryPrecision": 5,
             "maxAllowableOffset": 0.0003,
         })
         with urllib.request.urlopen(f"{STATS_URL}{path}/query?{query}") as response:

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>奧克蘭房市快照</title>
-<meta name="description" content="用紐西蘭政府公開資料，以圖表看奧克蘭房價、成交量、各區漲跌和房貸利率。">
+<title>紐西蘭房市快照</title>
+<meta name="description" content="用紐西蘭政府公開資料，以圖表看全國和各城市的房價、成交量、漲跌和房貸利率。">
 <link rel="icon" href="data:,">
 <link rel="alternate" hreflang="en" href="/en/">
 <link rel="alternate" hreflang="zh-Hant" href="/zh/">
@@ -20,7 +20,7 @@
     <a href="/zh/crime/">各區治安</a>
     <a href="/en/" lang="en" hreflang="en">English</a>
   </nav>
-  <h1>奧克蘭房市快照</h1>
+  <h1>紐西蘭房市快照</h1>
   <p id="lead">—</p>
   <p class="muted">房價和成交量的資料到 <span id="latest">—</span>。成交後大約三個月才會進到政府資料，這是目前最新的月份。</p>
 </header>
@@ -28,7 +28,7 @@
 <p id="error" role="alert" hidden>資料載入失敗，請重新整理頁面。</p>
 
 <section>
-  <div class="tools"><label for="area">地區</label><select id="area"></select></div>
+  <div class="tools"><label for="area">城市或地區</label><select id="area"></select><button id="up" type="button" hidden></button></div>
   <div id="metrics" role="group" aria-label="選擇圖表要看的項目"></div>
   <h2 id="chart-heading">—</h2>
   <p id="metric-note" class="muted"></p>
@@ -46,12 +46,16 @@
 
 <section>
   <h2 id="ranks-heading">—</h2>
-  <p class="muted">橘色是上漲或增加，藍色是下跌或減少。點一個地區，上面的圖就會換成那一區。地圖沒有畫出 Great Barrier，Rodney、Franklin 和 Waiheke 只看得到一部分。</p>
+  <p class="muted">橘色是上漲或增加，藍色是下跌或減少。點一個地方，上面的圖就會換成那裡。有 * 的地方一年成交不到 300 戶，數字容易跳動。橫線表示成交太少，無法比較。</p>
   <div class="pair">
-    <div id="ranks"></div>
+    <div>
+      <select id="ranking" class="select" aria-label="要列出的地方"></select>
+      <div id="ranks"></div>
+    </div>
     <div>
       <div id="map"></div>
       <div id="scale"></div>
+      <p id="map-note" class="muted"></p>
     </div>
   </div>
 </section>
@@ -65,7 +69,7 @@
 <section>
   <details>
     <summary>用表格看全部數字</summary>
-    <p class="muted">全奧克蘭的中位數和成交量是三個月，各區是 12 個月。房價漲跌用房價指數計算。點欄名可以排序。</p>
+    <p class="muted">中位數和成交量是 12 個月。房價漲跌用房價指數計算。點欄名可以排序。</p>
     <div class="scroll" tabindex="0" role="region" aria-label="各區數字"><table id="market"><thead><tr id="columns"></tr></thead><tbody id="rows"></tbody></table></div>
   </details>
   <details>
@@ -74,7 +78,7 @@
       <div><h3>最近的成交還在補登</h3><p>議會會陸續補送成交紀錄，整份資料每個月都會重算。最新的成交量之後多半會增加，所以和一年前相比的減幅可能會縮小。</p></div>
       <div><h3>中位數不等於一般房子的價格</h3><p>賣出的房子組成改變，中位數就會跟著變，例如公寓賣得比較多的時候。要判斷房價漲跌，請看指數。</p></div>
       <div><h3>包含哪些成交</h3><p>在公開市場賣出的永久產權（freehold）獨立屋、連棟住宅和公寓，日期以簽約日為準。</p></div>
-      <div><h3>小地區的數字會跳動</h3><p>Great Barrier 和 Waiheke 成交太少，目前沒有房價指數。橫線表示沒有可靠的數字。</p></div>
+      <div><h3>小地方的數字會跳動</h3><p>一年成交不到 300 戶左右的地方，年漲跌常常一個月就差兩三個百分點。有 9 個地方成交太少，目前沒有房價指數，例如 Kaikōura、Mackenzie 和 Waiheke。Chatham Islands 沒有列入。</p></div>
       <div><h3>房貸利率是平均值，不是報價</h3><p>這是央行公布的新房貸加權平均利率，適合用來看利率走向。實際利率要向銀行詢價。</p></div>
     </div>
   </details>

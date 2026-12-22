@@ -1,5 +1,5 @@
 import { $, el, extent, language, loadJson, onWidthChange, run, svg } from '/shared/dom.js';
-import { fitMap, placeTip } from '/shared/map.js';
+import { drawLabels, fitMap, placeTip } from '/shared/map.js';
 import { STRINGS } from './strings.js';
 
 const TEXT = STRINGS[language];
@@ -75,9 +75,10 @@ function drawMap(cuts) {
   const box = $('#map');
   const framed = areas.filter(a => (state.board ? selected(a.board) : !REMOTE.includes(a.board) && a.pop >= MIN_RESIDENTS));
   const width = box.clientWidth;
-  const { height, x, y, path: outline } = fitMap(
+  const fit = fitMap(
     framed.map(a => shapes[a.code]), width, natural => Math.min(620, Math.max(320, Math.min(width * 1.15, natural))),
   );
+  const { height, path: outline } = fit;
 
   const map = svg('svg', {
     viewBox: `0 0 ${width} ${height}`, height, role: 'img',
@@ -99,25 +100,11 @@ function drawMap(cuts) {
     path.onpointerleave = () => { tip.hidden = true; };
     map.append(path);
   }
-  if (state.board) drawLabels(map, framed, x, y, width);
-  box.replaceChildren(map, tip);
-}
-
-/** Name the most populous areas first and skip any label that would collide. */
-function drawLabels(map, framed, x, y, width) {
-  const placed = [];
-  for (const area of framed.filter(a => a.pop >= MIN_RESIDENTS).sort((a, b) => b.pop - a.pop)) {
-    const largest = shapes[area.code].toSorted((a, b) => b.length - a.length)[0];
-    if (!largest) continue;
-    const [w, e] = extent(largest.map(p => p[0])), [s, n] = extent(largest.map(p => p[1]));
-    const cx = x((w + e) / 2), cy = y((s + n) / 2), length = area.area.length * 5.6 + 4;
-    const outside = cx - length / 2 < 2 || cx + length / 2 > width - 2;
-    if (outside || placed.some(p => Math.abs(p.cx - cx) < (p.length + length) / 2 && Math.abs(p.cy - cy) < 14)) continue;
-    placed.push({ cx, cy, length });
-    const label = svg('text', { x: cx, y: cy + 4 });
-    label.textContent = area.area;
-    map.append(label);
+  if (state.board) {
+    const names = framed.filter(a => a.pop >= MIN_RESIDENTS).sort((a, b) => b.pop - a.pop);
+    drawLabels(map, names.map(a => ({ name: a.area, outline: shapes[a.code] })), fit);
   }
+  box.replaceChildren(map, tip);
 }
 
 function drawBoards() {

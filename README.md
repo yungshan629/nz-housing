@@ -1,8 +1,8 @@
 # nz-housing
 
-Auckland housing research for home buyers, built on public data.
+New Zealand housing research for home buyers, built on public data.
 
-- **Market snapshot** (home page): charts of house prices, median sale price and sales for Auckland and its 21 local boards, with a ranking and a map of yearly changes, plus the Official Cash Rate and average home loan rates.
+- **Market snapshot** (home page): charts of house prices, median sale price and sales for New Zealand, 66 cities and districts and Auckland's 21 local boards, with a ranking and a map of yearly changes, plus the Official Cash Rate and average home loan rates.
 - **Crime by area**: reported crime across the 21 local boards and 407 small areas.
 
 The site is in English and Traditional Chinese. More pages (flood and landslide risk, area pages) will follow.
@@ -47,7 +47,8 @@ npx wrangler dev
 
 Market snapshot:
 
-- Price changes use the three-month rolling house price index. Median prices and sales cover three months for Auckland and 12 months for local boards.
+- Price changes use the three-month rolling house price index. Median prices and sales cover 12 months.
+- Areas with fewer than 300 sales a year are marked, because their yearly price change often moves two or three points in a month. The Chatham Islands are left out.
 - Data lags by about three months, and recent sales counts are revised up as councils report late sales.
 
 Crime by area:
@@ -63,6 +64,6 @@ Crime by area:
 - [Property and sales statistics](https://www.hud.govt.nz/stats-and-insights/property-and-sales-statistics), Ministry for Cities, Environment, Regions and Transport, CC BY 4.0. Percentage changes are our own calculation.
 - [Reserve Bank of New Zealand](https://www.rbnz.govt.nz/statistics/series/data-file-index-page), source and copyright owner of tables B2 and B30.
 - [New Zealand Police, policedata.nz](https://www.police.govt.nz/about-us/publications-and-statistics/data-and-statistics/policedatanz), Victimisations Time and Place, CC BY 4.0. Rates are our own calculation.
-- [Stats NZ](https://www.stats.govt.nz): Area Unit 2017 and Local Board 2026 boundaries, 250 m population grid, employee counts 2025.
+- [Stats NZ](https://www.stats.govt.nz): Area Unit 2017, Local Board 2026 and clipped Territorial Authority 2023 boundaries, 250 m population grid, employee counts 2025.
 
 No private house records are kept in this repository.

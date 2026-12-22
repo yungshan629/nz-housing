@@ -7,7 +7,6 @@
 #map svg { display: block; width: 100%; background: var(--panel); border-radius: 8px; }
 #map path { stroke: var(--bg); stroke-width: .7; }
 #map path:hover { stroke: var(--ink); stroke-width: 1.5; }
-#map text { font-size: 11px; text-anchor: middle; fill: var(--ink); stroke: var(--bg); stroke-width: 3; paint-order: stroke; pointer-events: none; }
 #legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; font-size: 13px; color: var(--muted); }
 #legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 5px; vertical-align: -2px; border: 1px solid var(--line); }
 

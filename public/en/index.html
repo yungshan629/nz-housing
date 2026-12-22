@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Auckland housing market snapshot</title>
-<meta name="description" content="Charts of Auckland house prices, sales, local board changes and mortgage rates, from New Zealand government data.">
+<title>New Zealand housing market snapshot</title>
+<meta name="description" content="Charts of New Zealand house prices, sales, changes by city and district and mortgage rates, from New Zealand government data.">
 <link rel="icon" href="data:,">
 <link rel="alternate" hreflang="en" href="/en/">
 <link rel="alternate" hreflang="zh-Hant" href="/zh/">
@@ -20,7 +20,7 @@
     <a href="/en/crime/">Crime by area</a>
     <a href="/zh/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a>
   </nav>
-  <h1>Auckland housing market snapshot</h1>
+  <h1>New Zealand housing market snapshot</h1>
   <p id="lead">—</p>
   <p class="muted">House price and sales figures run to <span id="latest">—</span>. Sales reach the government dataset about three months after they are agreed, so this is the latest month available.</p>
 </header>
@@ -28,7 +28,7 @@
 <p id="error" role="alert" hidden>The data did not load. Please refresh the page.</p>
 
 <section>
-  <div class="tools"><label for="area">Area</label><select id="area"></select></div>
+  <div class="tools"><label for="area">City or area</label><select id="area"></select><button id="up" type="button" hidden></button></div>
   <div id="metrics" role="group" aria-label="Choose what the charts show"></div>
   <h2 id="chart-heading">—</h2>
   <p id="metric-note" class="muted"></p>
@@ -46,12 +46,16 @@
 
 <section>
   <h2 id="ranks-heading">—</h2>
-  <p class="muted">Orange is a rise and blue is a fall. Select a local board to see its charts above. The map leaves out Great Barrier and most of Rodney, Franklin and Waiheke.</p>
+  <p class="muted">Orange is a rise and blue is a fall. Select an area to see its charts above. Areas marked * had fewer than 300 sales in the year, so their figures jump around. A dash means there are too few sales to compare.</p>
   <div class="pair">
-    <div id="ranks"></div>
+    <div>
+      <select id="ranking" class="select" aria-label="Areas to list"></select>
+      <div id="ranks"></div>
+    </div>
     <div>
       <div id="map"></div>
       <div id="scale"></div>
+      <p id="map-note" class="muted"></p>
     </div>
   </div>
 </section>
@@ -65,7 +69,7 @@
 <section>
   <details>
     <summary>All figures in a table</summary>
-    <p class="muted">Auckland’s median and sales cover three months, a local board’s cover 12. Price changes come from the house price index. Select a column heading to sort.</p>
+    <p class="muted">The median and sales cover 12 months. Price changes come from the house price index. Select a column heading to sort.</p>
     <div class="scroll" tabindex="0" role="region" aria-label="Figures by area"><table id="market"><thead><tr id="columns"></tr></thead><tbody id="rows"></tbody></table></div>
   </details>
   <details>
@@ -74,7 +78,7 @@
       <div><h3>Recent sales are still being counted</h3><p>Councils keep sending in late sales, and the whole series is revised every month. The latest sales figure will probably rise, so the fall from a year earlier may shrink.</p></div>
       <div><h3>A median is not the price of a typical house</h3><p>The median moves when the mix of homes sold changes, for example when more apartments sell. Use the index to judge whether prices went up or down.</p></div>
       <div><h3>Which sales are included</h3><p>Open-market sales of freehold houses, flats and apartments, dated by when the deal was agreed.</p></div>
-      <div><h3>Small boards jump around</h3><p>Great Barrier and Waiheke have too few sales for a current price index. A dash means there is no reliable figure.</p></div>
+      <div><h3>Small areas jump around</h3><p>Under about 300 sales a year, a yearly change often moves two or three points from one month to the next. Nine areas, such as Kaikōura, Mackenzie and Waiheke, have too few sales for a current price index. The Chatham Islands are left out.</p></div>
       <div><h3>Average rates on new loans, not offers</h3><p>The Reserve Bank publishes these as weighted averages across new home loans. Use them to follow the direction of rates, then ask banks for your own quote.</p></div>
     </div>
   </details>

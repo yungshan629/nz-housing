@@ -2,7 +2,6 @@
 @media (prefers-color-scheme: dark) { :root { --same: #474747; } }
 
 #lead { font-size: 18px; }
-.tools { align-items: center; }
 #metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 28px; }
 #metrics button { font: inherit; color: inherit; text-align: left; cursor: pointer; display: grid; align-content: start; gap: 2px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
 #metrics button:hover { border-color: var(--muted); }
@@ -36,9 +35,10 @@
 rect.rise { fill: var(--rise); }
 rect.fall { fill: var(--fall); }
 
-#ranks button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: minmax(0, 11.5em) minmax(0, 1fr) 4em; gap: 8px; align-items: center; width: 100%; font-size: 13px; padding: 2px 4px; border-radius: 4px; font-variant-numeric: tabular-nums; }
+#ranks button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 1fr) 4em; gap: 8px; align-items: center; width: 100%; font-size: 13px; padding: 2px 4px; border-radius: 4px; font-variant-numeric: tabular-nums; }
 #ranks button:hover, #ranks button[aria-pressed=true] { background: var(--panel); }
 #ranks button[aria-pressed=true] { font-weight: 600; }
+#ranks .few :is(span, i) { opacity: .6; }
 #ranks button:focus-visible { outline: 2px solid var(--ink); }
 #ranks span:last-child { text-align: right; }
 .track { position: relative; height: 14px; }
@@ -59,3 +59,4 @@ details + details { margin-top: 14px; }
 summary { cursor: pointer; font-weight: 600; }
 details > :last-child { margin-top: 14px; }
 #market td:nth-child(2), #market th:nth-child(2) { text-align: right; }
+#ranking { margin-bottom: 10px; }

@@ -32,8 +32,10 @@ a { color: inherit; }
 @media (max-width: 800px) { .columns { grid-template-columns: minmax(0, 1fr); } }
 
 .tip { position: absolute; pointer-events: none; max-width: 230px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 4px 16px #0003; border-radius: 8px; padding: 8px 10px; font-size: 13px; line-height: 1.45; }
-.tools { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; }
-.tools > :is(select, input) { font: inherit; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 10px; }
+.tools > :is(select, input, button), .select { font: inherit; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+#up { cursor: pointer; }
+#map text { font-size: 11px; text-anchor: middle; fill: var(--ink); stroke: var(--bg); stroke-width: 3; paint-order: stroke; pointer-events: none; }
 .scroll { overflow: auto; max-height: 560px; border: 1px solid var(--line); border-radius: 8px; }
 table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
 th, td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
