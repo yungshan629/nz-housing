@@ -15,7 +15,7 @@ The first page compares reported crime across Auckland's 21 local boards and 407
 Needs Python 3.10 or later. The download is about 350 MB.
 
 ```sh
-pip install -r requirements.txt
+pip install -r pipeline/requirements.txt
 python pipeline/crime/download.py
 python pipeline/crime/extract.py
 python pipeline/crime/build.py
