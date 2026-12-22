@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auckland crime by area</title>
+<meta name="description" content="Compare reported burglary, vehicle theft and assault across Auckland's local boards and small areas, using New Zealand Police data.">
+<link rel="icon" href="data:,">
+<link rel="alternate" hreflang="en" href="/en/crime/">
+<link rel="alternate" hreflang="zh-Hant" href="/zh/crime/">
+<link rel="stylesheet" href="/crime/crime.css">
+<script src="/crime/crime.js" type="module"></script>
+</head>
+<body>
+<main>
+<header>
+  <nav class="language" aria-label="Language"><a href="/zh/crime/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></nav>
+  <h1>Auckland crime by area</h1>
+  <p>Over the latest 12 months, Auckland had <b data-rate="Auckland">—</b> reported home burglaries per 1,000 residents. The three West Auckland boards had <b data-rate="Henderson-Massey">—</b> (Henderson-Massey), <b data-rate="Whau">—</b> (Whau) and <b data-rate="Waitakere Ranges">—</b> (Waitākere Ranges).</p>
+  <p class="muted">These are crimes reported to police. Use them to compare areas, not to judge the risk of a particular house. The latest 12 months are <span data-period="now">—</span>.</p>
+</header>
+
+<p id="error" role="alert" hidden>The data did not load. Please refresh the page.</p>
+
+<section id="kinds" aria-label="Choose a type of crime"></section>
+
+<div class="columns">
+  <section>
+    <h2>Small areas: <span data-kind-name></span></h2>
+    <p class="muted">Per 1,000 residents per year, averaged over the latest 24 months because small areas vary a lot from month to month. Select a local board to zoom in.</p>
+    <div id="map"></div>
+    <div id="legend"></div>
+  </section>
+  <section>
+    <h2>21 local boards: <span data-kind-name></span></h2>
+    <p class="muted">Per 1,000 residents, latest 12 months. The last column is the change from three years earlier (<span data-period="before">—</span>).</p>
+    <div id="boards"></div>
+  </section>
+</div>
+
+<section>
+  <h2>Find a small area</h2>
+  <div class="tools">
+    <select id="board" aria-label="Local board"></select>
+    <input id="search" type="search" placeholder="Search, e.g. Titirangi" aria-label="Search small areas">
+  </div>
+  <p class="muted">Per 1,000 residents per year, averaged over the latest 24 months. Select a column heading to sort. “C” marks commercial areas, with more workers than residents or a lot of shop theft. Their rates run high because many victims do not live there. Areas with fewer than 1,000 residents get no rate, shown as “–”.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Small areas table"><table><thead><tr id="columns"></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+
+<section>
+  <h2>Before you rely on these numbers</h2>
+  <div class="notes">
+    <div><h3>Most assaults are missing</h3><p>To protect privacy, police remove assaults in homes from this detailed dataset. A separate police report shows that about 64% of Auckland assaults happened at residential locations (November 2025 to October 2026). Assaults on police and other officers on duty are also left out here.</p></div>
+    <div><h3>Only reported crime counts</h3><p>Crimes nobody reported do not appear. Reporting habits may differ between areas, so do not read much into small gaps.</p></div>
+    <div><h3>Police advise against using this data for long-term trends</h3><p>So in December 2026 we checked the three-year change for all of Auckland against the police station report. Both show home burglary down about 16% and vehicle theft down about 48%. Changes for individual boards were not checked.</p></div>
+    <div><h3>Small-area numbers jump around</h3><p>A small area often has only a few dozen cases in two years. Point at the map to see the count and a likely range. If two ranges overlap, you cannot say which area is safer.</p></div>
+    <div><h3>The boundaries are old</h3><p>Police use the former Stats NZ “Area Units”, so names may differ from the suburbs used by real estate agents. Resident numbers are estimates from the Stats NZ 250 m population grid for 2025.</p></div>
+    <div><h3>About 8% of vehicle cases have no clear type</h3><p>For some cases police do not record whether the vehicle or its contents were stolen. They are not counted in either group, so both are slightly low.</p></div>
+  </div>
+</section>
+
+<footer class="muted">Sources: <a href="https://www.police.govt.nz/about-us/publications-and-statistics/data-and-statistics/policedatanz">New Zealand Police, policedata.nz</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, rates are our own calculation) and <a href="https://www.stats.govt.nz">Stats NZ</a> population, employment and boundaries. <a href="https://github.com/yungshan629/nz-housing">Source code</a></footer>
+</main>
+</body>
+</html>

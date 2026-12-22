@@ -2,11 +2,12 @@
 
 Auckland housing research for home buyers, built on public data.
 
-The first page compares reported crime across Auckland's 21 local boards and 407 small areas. The site is in Traditional Chinese. More pages (market snapshot, flood and landslide risk, area pages) will follow.
+The first page compares reported crime across Auckland's 21 local boards and 407 small areas. The site is in English and Traditional Chinese. More pages (market snapshot, flood and landslide risk, area pages) will follow.
 
 ## How it works
 
 - `public/` is the whole website: plain HTML, CSS and JavaScript with no build step.
+- Each language has its own pages (`public/en/`, `public/zh/`). Code, styles and data are shared (`public/crime/`), and text built by scripts lives in `strings.js`.
 - `pipeline/` holds the Python scripts that download the raw data and write the JSON files the pages read.
 - Cloudflare Workers serves `public/` as static assets and redeploys on every push to `main` (`wrangler.jsonc`).
 

@@ -1,13 +1,7 @@
-const KINDS = {
-  burglary: '住宅入室竊盜',
-  car: '整台車被偷',
-  from_car: '車內財物或零件被偷',
-  assault: '住家以外的傷害',
-};
-const COLUMNS = [
-  ['area', '小區'], ['board', '地區'], ['burglary', '入室竊盜'], ['car', '車被偷'],
-  ['from_car', '車內財物'], ['assault', '傷害'], ['pop', '居民'],
-];
+import { STRINGS } from './strings.js';
+
+const TEXT = STRINGS[document.documentElement.lang.startsWith('zh') ? 'zh' : 'en'];
+const KINDS = TEXT.kinds;
 const WEST = ['Henderson-Massey', 'Waitakere Ranges', 'Whau'];
 const WEST_KEY = 'west';
 const REMOTE = ['Great Barrier', 'Rodney', 'Franklin']; // left out when framing the whole-city map
@@ -18,8 +12,8 @@ const state = { kind: 'burglary', board: WEST_KEY, search: '', sort: 'burglary',
 let boards, areas, shapes;
 
 const $ = selector => document.querySelector(selector);
-const rate = x => (x == null ? '－' : x.toFixed(1));
-const percent = x => (x == null ? '－' : `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x)}%`);
+const rate = x => (x == null ? TEXT.noValue : x.toFixed(1));
+const percent = x => (x == null ? TEXT.noValue : `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x)}%`);
 const extent = values => values.reduce(([lo, hi], v) => [Math.min(lo, v), Math.max(hi, v)], [Infinity, -Infinity]);
 const selected = board => !state.board || (state.board === WEST_KEY ? WEST.includes(board) : board === state.board);
 
@@ -47,11 +41,8 @@ function limits() {
 
 function period(latest, yearsAgo) {
   const [year, month] = latest.split('-').map(Number);
-  const text = offset => {
-    const date = new Date(Date.UTC(year - yearsAgo, month - 1 - offset));
-    return `${date.getUTCFullYear()} 年 ${date.getUTCMonth() + 1} 月`;
-  };
-  return `${text(11)}到 ${text(0)}`;
+  const monthsBack = offset => new Date(Date.UTC(year - yearsAgo, month - 1 - offset));
+  return TEXT.period(monthsBack(11), monthsBack(0));
 }
 
 function drawKinds() {
@@ -60,7 +51,7 @@ function drawKinds() {
     const button = el('button', { type: 'button' },
       el('span', {}, name),
       el('b', {}, rate(city[kind].rate)),
-      el('span', { className: 'muted' }, '每千人，比三年前 ', changeText(city[kind].change)));
+      el('span', { className: 'muted' }, TEXT.perThousand, changeText(city[kind].change), TEXT.sinceThreeYears));
     button.dataset.kind = kind;
     button.onclick = () => {
       Object.assign(state, { kind, sort: kind, direction: 1 });
@@ -71,26 +62,26 @@ function drawKinds() {
 }
 
 function drawLegend(cuts) {
-  const labels = [`低於 ${cuts[0]}`, ...[0, 1, 2].map(i => `${cuts[i]} 到 ${cuts[i + 1]}`), `${cuts[3]} 以上`];
+  const labels = [TEXT.below(cuts[0]), ...[0, 1, 2].map(i => TEXT.between(cuts[i], cuts[i + 1])), TEXT.above(cuts[3])];
   const entry = (color, label) => {
     const swatch = el('i');
     swatch.style.background = color;
     return el('span', {}, swatch, label);
   };
-  $('#legend').replaceChildren(...labels.map((l, i) => entry(`var(--bin-${i})`, l)), entry('transparent', '居民太少'));
+  $('#legend').replaceChildren(...labels.map((l, i) => entry(`var(--bin-${i})`, l)), entry('transparent', TEXT.tooFew));
 }
 
 function tipContent(area) {
   const { n, rate: r } = area[state.kind];
   const residents = area.pop.toLocaleString();
-  let detail = `居民約 ${residents} 人，太少，不算比率。兩年 ${n} 件。`;
+  let detail = TEXT.tipNoRate(residents, n);
   if (r != null) {
     // Approximate 95% range for a count, widened when there are very few cases.
     const spread = 1.96 * Math.sqrt(n);
     const perYear = count => ((Math.max(0, count) / 2 / area.pop) * 1000).toFixed(1);
-    detail = `${KINDS[state.kind]}：每千人每年 ${rate(r)} 件，大概範圍 ${perYear(n - spread)} 到 ${perYear(n + spread + (n < 5 ? 3 : 0))}。兩年共 ${n} 件，居民約 ${residents} 人。`;
+    detail = TEXT.tip(KINDS[state.kind], rate(r), perYear(n - spread), perYear(n + spread + (n < 5 ? 3 : 0)), n, residents);
   }
-  return [el('b', {}, area.area + (area.commercial ? '（商業區）' : '')), el('div', {}, area.board), el('div', {}, detail)];
+  return [el('b', {}, area.area + (area.commercial ? TEXT.commercial : '')), el('div', {}, area.board), el('div', {}, detail)];
 }
 
 function drawMap(cuts) {
@@ -109,7 +100,7 @@ function drawMap(cuts) {
 
   const map = svg('svg', {
     viewBox: `0 0 ${width} ${height}`, height, role: 'img',
-    'aria-label': `奧克蘭各小區${KINDS[state.kind]}每千人每年件數地圖，數值見下方表格`,
+    'aria-label': TEXT.mapLabel(KINDS[state.kind]),
   });
   const tip = el('div', { className: 'tip', hidden: true });
   const show = (event, area) => {
@@ -163,7 +154,7 @@ function drawBoards() {
     const bar = el('i');
     bar.style.width = `${Math.min(100, (r / longest) * 100)}%`;
     const button = el('button', { type: 'button', className: isCity ? 'all' : '' },
-      el('span', {}, isCity ? '全奧克蘭' : row.board), bar, el('span', {}, rate(r)), changeText(change));
+      el('span', {}, isCity ? TEXT.city : row.board), bar, el('span', {}, rate(r)), changeText(change));
     button.setAttribute('aria-pressed', state.board === key);
     button.onclick = () => { state.board = key; draw(); };
     return button;
@@ -181,10 +172,10 @@ function drawTable() {
       return state.direction * (typeof p === 'string' ? p.localeCompare(q) : p - q);
     });
   $('#rows').replaceChildren(...rows.map(a => el('tr', {}, ...[
-    a.area + (a.commercial ? '　商' : ''), a.board,
+    a.area + (a.commercial ? TEXT.commercialMark : ''), a.board,
     ...Object.keys(KINDS).map(k => rate(a[k].rate)), a.pop.toLocaleString(),
   ].map(text => el('td', {}, text)))));
-  $('#columns').replaceChildren(...COLUMNS.map(([key, name]) => {
+  $('#columns').replaceChildren(...Object.entries(TEXT.columns).map(([key, name]) => {
     const active = state.sort === key;
     const button = el('button', { type: 'button' }, name + (active ? (state.direction > 0 ? ' ▲' : ' ▼') : ''));
     button.onclick = () => {
@@ -210,7 +201,7 @@ function draw() {
 }
 
 async function load(name) {
-  const response = await fetch(`data/${name}.json`);
+  const response = await fetch(new URL(`data/${name}.json`, import.meta.url));
   if (!response.ok) throw new Error(`${name}: ${response.status}`);
   return response.json();
 }
@@ -228,7 +219,7 @@ async function start() {
   $('[data-period=before]').textContent = period(boardData.latest, 3);
 
   const names = [...new Set(areas.map(a => a.board))].sort();
-  $('#board').replaceChildren(new Option('西奧克蘭三區', WEST_KEY), new Option('全奧克蘭', ''), ...names.map(n => new Option(n, n)));
+  $('#board').replaceChildren(new Option(TEXT.west, WEST_KEY), new Option(TEXT.city, ''), ...names.map(n => new Option(n, n)));
   $('#board').onchange = event => { state.board = event.target.value; draw(); };
   $('#search').oninput = event => { state.search = event.target.value; drawTable(); };
 
