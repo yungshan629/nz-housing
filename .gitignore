@@ -1,0 +1,10 @@
+data/raw/
+node_modules/
+.wrangler/
+__pycache__/
+.venv/
+.DS_Store
+.env*
+.dev.vars*
+# Real house records never belong in this repository.
+private/
