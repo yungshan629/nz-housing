@@ -1,0 +1,31 @@
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 0; }
+.tiles div { display: grid; align-content: start; gap: 2px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.tiles dt { font-size: 15px; }
+.tiles dd { margin: 0; }
+.tiles dd:first-of-type { font-size: 30px; line-height: 1.25; font-weight: 600; }
+
+.pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 20px; }
+.columns > div { display: flex; flex-direction: column; }
+.columns .chart { margin-top: auto; }
+#rate-key { margin: 16px 0 4px; }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; touch-action: pan-y; }
+.chart text { font-size: 12px; fill: var(--muted); }
+.chart .grid { stroke: var(--line); }
+.chart .line { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.chart .cursor { stroke: var(--muted); }
+.chart .dot { stroke: var(--bg); stroke-width: 2; }
+.city { stroke: var(--bar); fill: var(--bar); }
+.board { stroke: var(--series-2); fill: var(--series-2); }
+.floating { stroke: var(--series-3); fill: var(--series-3); }
+.chart rect { stroke: none; }
+.chart rect.active { opacity: .6; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 16px; min-height: 22px; font-size: 13px; color: var(--muted); }
+.key i { display: inline-block; width: 16px; height: 3px; margin-right: 6px; vertical-align: 4px; }
+.key .city i { background: var(--bar); }
+.key .floating i { background: var(--series-3); }
+.key .board i { background: var(--series-2); }
+tr[aria-current] { background: var(--panel); font-weight: 600; }
+#market td:nth-child(2), #market th:nth-child(2) { text-align: right; }
+td button { all: unset; cursor: pointer; text-decoration: underline; text-decoration-color: var(--bar-all); text-underline-offset: 3px; }
+td button:focus-visible { outline: 2px solid var(--ink); }

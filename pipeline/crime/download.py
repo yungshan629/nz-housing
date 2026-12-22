@@ -9,7 +9,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-from config import RAW
+from pipeline.config import RAW
 
 POLICE_URL = "https://public.tableau.com/workbooks/VictimisationsTimeandPlace.twb"
 STATS_URL = "https://services2.arcgis.com/vKb0s8tBIA3bdocZ/arcgis/rest/services/"

@@ -3,7 +3,7 @@ import csv
 
 from tableauhyperapi import Connection, HyperProcess, Telemetry
 
-from config import RAW
+from pipeline.config import RAW
 
 COLUMNS = [
     "YEAR_MONTH", "ANZSOC_DIVISION", "ANZSOC_SUBDIVISION", "ANZSOC_GROUP",

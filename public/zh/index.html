@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>奧克蘭房市快照</title>
+<meta name="description" content="用紐西蘭政府公開資料，看奧克蘭房價、成交量和各區比較。">
+<link rel="icon" href="data:,">
+<link rel="alternate" hreflang="en" href="/en/">
+<link rel="alternate" hreflang="zh-Hant" href="/zh/">
+<link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="/market/market.css">
+<script src="/market/market.js" type="module"></script>
+</head>
+<body>
+<main>
+<header>
+  <nav class="site-nav">
+    <a href="/zh/" aria-current="page">市場快照</a>
+    <a href="/zh/crime/">各區治安</a>
+    <a href="/en/" lang="en" hreflang="en">English</a>
+  </nav>
+  <h1>奧克蘭房市快照</h1>
+  <p id="lead">—</p>
+  <p class="muted">數字是到 <span data-latest>—</span>為止的三個月。成交後大約三個月才會進到政府資料，所以這是目前最新的月份。</p>
+</header>
+
+<p id="error" role="alert" hidden>資料載入失敗，請重新整理頁面。</p>
+
+<dl id="tiles" class="tiles"></dl>
+
+<section>
+  <h2>利率</h2>
+  <p class="muted"><span id="loan-month">—</span>新房貸的平均利率，以及央行（Reserve Bank）設定的官方利率。銀行給你的利率可能不同。</p>
+  <dl id="rate-tiles" class="tiles"></dl>
+  <div id="rate-key" class="key"></div>
+  <div id="rates" class="chart"></div>
+</section>
+
+<section>
+  <div class="tools pick"><label for="area">圖表顯示</label><select id="area"></select></div>
+  <div class="columns">
+    <div>
+      <h2>房價指數</h2>
+      <p class="muted">三個月移動指數，2018 年約為 1,000。指數會調整賣出房子的組成，比中位數更能看出房價漲跌。</p>
+      <div id="price-key" class="key"></div>
+      <div id="prices" class="chart"></div>
+    </div>
+    <div>
+      <h2>成交量</h2>
+      <p class="muted">每一條是三個月的成交戶數。</p>
+      <div id="sales" class="chart"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>21 個地方委員會區</h2>
+  <p class="muted">中位數和成交量是到 <span data-latest>—</span>為止的 12 個月，漲跌用房價指數計算。點地區名稱可以看它的圖，點欄名可以排序。</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="21 個地方委員會區"><table id="market"><thead><tr id="columns"></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+
+<section>
+  <h2>看這些數字時要知道的事</h2>
+  <div class="notes">
+    <div><h3>最近的成交還在補登</h3><p>議會會陸續補送成交紀錄，整份資料每個月都會重算。最新的成交量之後多半會增加，所以和一年前相比的減幅可能會縮小。</p></div>
+    <div><h3>中位數不等於一般房子的價格</h3><p>賣出的房子組成改變，中位數就會跟著變，例如公寓賣得比較多的時候。要判斷房價漲跌，請看指數。</p></div>
+    <div><h3>包含哪些成交</h3><p>在公開市場賣出的永久產權（freehold）獨立屋、連棟住宅和公寓，日期以簽約日為準。</p></div>
+    <div><h3>小地區的數字會跳動</h3><p>Great Barrier 和 Waiheke 成交太少，目前沒有房價指數。橫線表示沒有可靠的數字。</p></div>
+    <div><h3>房貸利率是平均值，不是報價</h3><p>這是央行公布的新房貸加權平均利率，適合用來看利率走向。實際利率要向銀行詢價。</p></div>
+  </div>
+</section>
+
+<footer class="muted">資料來源：Ministry for Cities, Environment, Regions and Transport（前住房及城市發展部）的 <a href="https://www.hud.govt.nz/stats-and-insights/property-and-sales-statistics">Property and sales statistics</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>），原始紀錄來自各地議會，由 Toitū Te Whenua Land Information New Zealand 保存。漲跌幅為自行換算。利率：<a href="https://www.rbnz.govt.nz/statistics/series/data-file-index-page">Reserve Bank of New Zealand</a>（B2 和 B30 表），資料來源及著作權人。<a href="https://github.com/yungshan629/nz-housing">程式碼</a></footer>
+</main>
+</body>
+</html>

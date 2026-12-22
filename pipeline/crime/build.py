@@ -12,7 +12,9 @@ import pandas as pd
 from shapely import STRtree, coverage_simplify, make_valid
 from shapely.geometry import shape
 
-from config import OUT, RAW
+from pipeline.config import PUBLIC, RAW
+
+OUT = PUBLIC / "crime" / "data"
 
 KINDS = ["burglary", "car", "from_car", "assault"]
 MIN_RESIDENTS = 1000

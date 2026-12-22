@@ -1,6 +1,7 @@
+import { $, el, extent, language, loadJson, onWidthChange, run, svg } from '/shared/dom.js';
 import { STRINGS } from './strings.js';
 
-const TEXT = STRINGS[document.documentElement.lang.startsWith('zh') ? 'zh' : 'en'];
+const TEXT = STRINGS[language];
 const KINDS = TEXT.kinds;
 const WEST = ['Henderson-Massey', 'Waitakere Ranges', 'Whau'];
 const WEST_KEY = 'west';
@@ -11,23 +12,9 @@ const LATITUDE_SCALE = Math.cos((36.9 * Math.PI) / 180);
 const state = { kind: 'burglary', board: WEST_KEY, search: '', sort: 'burglary', direction: 1 };
 let boards, areas, shapes;
 
-const $ = selector => document.querySelector(selector);
 const rate = x => (x == null ? TEXT.noValue : x.toFixed(1));
 const percent = x => (x == null ? TEXT.noValue : `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x)}%`);
-const extent = values => values.reduce(([lo, hi], v) => [Math.min(lo, v), Math.max(hi, v)], [Infinity, -Infinity]);
 const selected = board => !state.board || (state.board === WEST_KEY ? WEST.includes(board) : board === state.board);
-
-function el(tag, props = {}, ...children) {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children);
-  return node;
-}
-
-function svg(tag, attributes = {}) {
-  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
-  for (const [k, v] of Object.entries(attributes)) node.setAttribute(k, v);
-  return node;
-}
 
 function changeText(change) {
   return el('span', { className: change < 0 ? 'down' : change > 0 ? 'up' : '' }, percent(change));
@@ -200,14 +187,10 @@ function draw() {
   drawTable();
 }
 
-async function load(name) {
-  const response = await fetch(new URL(`data/${name}.json`, import.meta.url));
-  if (!response.ok) throw new Error(`${name}: ${response.status}`);
-  return response.json();
-}
-
 async function start() {
-  const [boardData, areaData, shapeData] = await Promise.all(['boards', 'areas', 'shapes'].map(load));
+  const [boardData, areaData, shapeData] = await Promise.all(['boards', 'areas', 'shapes'].map(
+    name => loadJson(new URL(`data/${name}.json`, import.meta.url)),
+  ));
   boards = boardData.rows;
   areas = areaData.rows;
   shapes = shapeData;
@@ -225,15 +208,7 @@ async function start() {
 
   drawKinds();
   draw();
-  let width = $('#map').clientWidth;
-  new ResizeObserver(() => {
-    if ($('#map').clientWidth === width) return;
-    width = $('#map').clientWidth;
-    drawMap(limits());
-  }).observe($('#map'));
+  onWidthChange($('#map'), () => drawMap(limits()));
 }
 
-start().catch(error => {
-  console.error(error);
-  $('#error').hidden = false;
-});
+run(start);

@@ -2,27 +2,38 @@
 
 Auckland housing research for home buyers, built on public data.
 
-The first page compares reported crime across Auckland's 21 local boards and 407 small areas. The site is in English and Traditional Chinese. More pages (market snapshot, flood and landslide risk, area pages) will follow.
+- **Market snapshot** (home page): house price index, median sale price and sales, for Auckland and its 21 local boards, plus the Official Cash Rate and average home loan rates.
+- **Crime by area**: reported crime across the 21 local boards and 407 small areas.
+
+The site is in English and Traditional Chinese. More pages (flood and landslide risk, area pages) will follow.
 
 ## How it works
 
 - `public/` is the whole website: plain HTML, CSS and JavaScript with no build step.
-- Each language has its own pages (`public/en/`, `public/zh/`). Code, styles and data are shared (`public/crime/`), and text built by scripts lives in `strings.js`.
+- Each language has its own pages (`public/en/`, `public/zh/`). Each page's code, styles and data are shared between languages (`public/market/`, `public/crime/`), and text built by scripts lives in its `strings.js`. `public/shared/` holds what every page uses.
 - `pipeline/` holds the Python scripts that download the raw data and write the JSON files the pages read.
 - Cloudflare Workers serves `public/` as static assets and redeploys on every push to `main` (`wrangler.jsonc`).
 
-## Refresh the crime data
+## Refresh the data
 
-Needs Python 3.10 or later. The download is about 350 MB.
+Needs Python 3.10 or later. Run these from the repository root. The crime download is about 350 MB.
 
 ```sh
 pip install -r pipeline/requirements.txt
-python pipeline/crime/download.py
-python pipeline/crime/extract.py
-python pipeline/crime/build.py
+
+python -m pipeline.market.download
+python -m pipeline.market.build
+
+python -m pipeline.rates.build
+
+python -m pipeline.crime.download
+python -m pipeline.crime.extract
+python -m pipeline.crime.build
 ```
 
-Raw files go to `data/raw/`, which is not committed.
+The Reserve Bank does not allow automated downloads. Before `pipeline.rates.build`, save its B2 monthly file and B30 file into `data/rbnz/` by hand, and add any later OCR decision to `RECENT_DECISIONS` in that script.
+
+Other raw files go to `data/raw/`, which is not committed.
 
 ## Run the site locally
 
@@ -32,6 +43,13 @@ npx wrangler dev
 
 ## Method and limits
 
+Market snapshot:
+
+- Price changes use the three-month rolling house price index. Median prices cover three months for Auckland and 12 months for local boards.
+- Data lags by about three months, and recent sales counts are revised up as councils report late sales.
+
+Crime by area:
+
 - Rates are victimisations per 1,000 residents per year: the latest 12 months for local boards, the latest 24 for small areas. Areas with fewer than 1,000 residents get no rate.
 - Resident counts come from the Stats NZ 250 m population grid, shared out to police areas by overlap.
 - Only reported crime is counted. Police remove assaults in dwellings from this dataset, so most assaults are missing.
@@ -40,6 +58,8 @@ npx wrangler dev
 
 ## Data sources
 
+- [Property and sales statistics](https://www.hud.govt.nz/stats-and-insights/property-and-sales-statistics), Ministry for Cities, Environment, Regions and Transport, CC BY 4.0. Percentage changes are our own calculation.
+- [Reserve Bank of New Zealand](https://www.rbnz.govt.nz/statistics/series/data-file-index-page), source and copyright owner of tables B2 and B30.
 - [New Zealand Police, policedata.nz](https://www.police.govt.nz/about-us/publications-and-statistics/data-and-statistics/policedatanz), Victimisations Time and Place, CC BY 4.0. Rates are our own calculation.
 - [Stats NZ](https://www.stats.govt.nz): Area Unit 2017 and Local Board 2026 boundaries, 250 m population grid, employee counts 2025.
 
