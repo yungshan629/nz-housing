@@ -10,13 +10,16 @@
 #legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; font-size: 13px; color: var(--muted); }
 #legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 5px; vertical-align: -2px; border: 1px solid var(--line); }
 
-#boards button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: minmax(0, 10.5em) minmax(0, 1fr) 2.6em 3.6em; gap: 8px; align-items: center; width: 100%; font-size: 13px; padding: 3px 4px; border-radius: 4px; font-variant-numeric: tabular-nums; }
-#boards button:hover, #boards button[aria-pressed=true] { background: var(--panel); }
-#boards button[aria-pressed=true] { font-weight: 600; }
-#boards button:focus-visible { outline: 2px solid var(--ink); }
-#boards i { display: block; height: 12px; border-radius: 0 4px 4px 0; background: var(--bar); }
-#boards .all i { background: var(--bar-all); }
-#boards span:nth-of-type(n+2) { text-align: right; }
+#ranks button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 1fr) 2.6em 3.6em; gap: 8px; align-items: center; width: 100%; font-size: 13px; padding: 3px 4px; border-radius: 4px; font-variant-numeric: tabular-nums; }
+#ranks button:hover, #ranks button[aria-pressed=true] { background: var(--panel); }
+#ranks button[aria-pressed=true] { font-weight: 600; }
+#ranks button:focus-visible { outline: 2px solid var(--ink); }
+#ranks i { display: block; height: 12px; border-radius: 0 4px 4px 0; background: var(--bar); }
+#ranks .all i { background: var(--bar-all); }
+#ranks span:nth-of-type(n+2) { text-align: right; }
 .down { color: var(--down); }
 .up { color: var(--up); }
 
+#map .pick { cursor: pointer; }
+#ranking { margin-bottom: 10px; }
+#map path.unknown { stroke: var(--bar-all); stroke-dasharray: 3 2; }

@@ -12,7 +12,7 @@ from shapely import coverage_simplify, make_valid, union_all
 from shapely.geometry import MultiPolygon, shape
 
 from pipeline.config import PUBLIC, RAW
-from pipeline.market.names import board_name, district_name
+from pipeline.names import board_name, district_name
 from pipeline.shapes import rings
 
 # Territorial authorities and local boards (2023), already cut at the coastline.

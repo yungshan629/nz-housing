@@ -3,9 +3,9 @@
 New Zealand housing research for home buyers, built on public data.
 
 - **Market snapshot** (home page): charts of house prices, median sale price and sales for New Zealand, 66 cities and districts and Auckland's 21 local boards, with a ranking and a map of yearly changes, plus the Official Cash Rate and average home loan rates.
-- **Crime by area**: reported crime across the 21 local boards and 407 small areas.
+- **Crime by area**: reported crime across New Zealand's 66 cities and districts, Auckland's 21 local boards and 1,871 small areas.
 
-The site is in English and Traditional Chinese. More pages (flood and landslide risk, area pages) will follow.
+The site is in English and Traditional Chinese. Both pages remember the city or district a visitor chose. More pages (flood and landslide risk, area pages) will follow.
 
 ## How it works
 
@@ -16,7 +16,7 @@ The site is in English and Traditional Chinese. More pages (flood and landslide 
 
 ## Refresh the data
 
-Needs Python 3.10 or later. Run these from the repository root. The crime download is about 350 MB.
+Needs Python 3.10 or later. Run these from the repository root. The crime download is about 450 MB.
 
 ```sh
 pip install -r pipeline/requirements.txt
@@ -53,7 +53,7 @@ Market snapshot:
 
 Crime by area:
 
-- Rates are victimisations per 1,000 residents per year: the latest 12 months for local boards, the latest 24 for small areas. Areas with fewer than 1,000 residents get no rate.
+- Rates are victimisations per 1,000 residents per year: the latest 12 months for districts and local boards, the latest 24 for small areas. Areas with fewer than 1,000 residents get no rate.
 - Resident counts come from the Stats NZ 250 m population grid, shared out to police areas by overlap.
 - Only reported crime is counted. Police remove assaults in dwellings from this dataset, so most assaults are missing.
 - Police advise against using this dataset for long-term trends.

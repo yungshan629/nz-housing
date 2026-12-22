@@ -9,7 +9,7 @@ import json
 import pandas as pd
 
 from pipeline.config import PUBLIC, RAW
-from pipeline.market.names import board_name, district_name
+from pipeline.names import board_name, district_name
 
 OUT = PUBLIC / "market" / "data"
 YEARS = 11  # ten on the charts, plus one to compare the first of them with

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>奧克蘭各區治安比較</title>
-<meta name="description" content="用紐西蘭警方公開資料，比較奧克蘭各地方委員會區與小區的竊盜和傷害案件。">
+<title>紐西蘭各地治安比較</title>
+<meta name="description" content="用紐西蘭警方公開資料，比較各城市、地區和小區的竊盜和傷害案件。">
 <link rel="icon" href="data:,">
 <link rel="alternate" hreflang="en" href="/en/crime/">
 <link rel="alternate" hreflang="zh-Hant" href="/zh/crime/">
@@ -17,40 +17,44 @@
 <header>
   <nav class="site-nav">
     <a href="/zh/">市場快照</a>
-    <a href="/zh/crime/" aria-current="page">各區治安</a>
+    <a href="/zh/crime/" aria-current="page">各地治安</a>
     <a href="/en/crime/" lang="en" hreflang="en">English</a>
   </nav>
-  <h1>奧克蘭各區治安比較</h1>
-  <p>最近 12 個月，奧克蘭每千名居民有 <b data-rate="Auckland">—</b> 件住宅入室竊盜。西奧克蘭三區是 Henderson-Massey <b data-rate="Henderson-Massey">—</b>、Whau <b data-rate="Whau">—</b>、Waitākere Ranges <b data-rate="Waitakere Ranges">—</b>。</p>
+  <h1>紐西蘭各地治安比較</h1>
+  <p id="lead">—</p>
   <p class="muted">這些是向警方報案的件數，用來比較地區，不能當成某一間房子的風險。最近 12 個月是 <span data-period="now">—</span>。</p>
 </header>
 
 <p id="error" role="alert" hidden>資料載入失敗，請重新整理頁面。</p>
 
-<section id="kinds" aria-label="選擇案件類型"></section>
+<section>
+  <div class="tools"><label for="area">城市或地區</label><select id="area"></select><button id="up" type="button" hidden></button></div>
+  <div id="kinds" role="group" aria-label="選擇案件類型"></div>
+</section>
 
 <div class="columns">
   <section>
-    <h2>小區地圖：<span data-kind-name></span></h2>
-    <p class="muted">每千人每年件數，取最近 24 個月平均，因為小區單月起伏太大。點選地區名稱可以放大。</p>
+    <h2 id="map-heading">—</h2>
+    <p id="map-note" class="muted"></p>
     <div id="map"></div>
     <div id="legend"></div>
   </section>
   <section>
-    <h2>21 個地方委員會區：<span data-kind-name></span></h2>
-    <p class="muted">每千人件數，最近 12 個月。最右欄是跟三年前（<span data-period="before">—</span>）比的變化。</p>
-    <div id="boards"></div>
+    <h2 id="ranks-heading">—</h2>
+    <p class="muted">每千人件數，最近 12 個月，由低到高。最右欄是跟三年前（<span data-period="before">—</span>）比的變化。有 * 的地方不到 50 件，每年的比率可能差很多。</p>
+    <select id="ranking" class="select" aria-label="要列出的地方"></select>
+    <div id="ranks"></div>
   </section>
 </div>
 
 <section>
   <h2>查小區</h2>
   <div class="tools">
-    <select id="board" aria-label="地區"></select>
     <input id="search" type="search" placeholder="搜尋小區，例如 Titirangi" aria-label="搜尋小區">
   </div>
   <p class="muted">每千人每年件數，最近 24 個月平均。點欄名可以排序。「商」表示工作人口比居民多，或商店竊案很多，數字會偏高，因為很多受害者不住在那裡。居民不到 1,000 人的小區不算比率，顯示為「－」。</p>
-  <div class="scroll" tabindex="0" role="region" aria-label="小區表格"><table><thead><tr id="columns"></tr></thead><tbody id="rows"></tbody></table></div>
+  <p id="table-note" class="muted"></p>
+  <div id="table" class="scroll" tabindex="0" role="region" aria-label="小區表格"><table><thead><tr id="columns"></tr></thead><tbody id="rows"></tbody></table></div>
 </section>
 
 <section>
@@ -58,10 +62,10 @@
   <div class="notes">
     <div><h3>大部分傷害案不在這裡</h3><p>警方為了保護隱私，這份細分資料拿掉了發生在住家裡的傷害案。警方另一份報表顯示，奧克蘭約 64% 的傷害案發生在住宅地點（2025 年 11 月到 2026 年 10 月）。這裡的傷害也不含襲擊警員等執勤人員。</p></div>
     <div><h3>只算有報案的</h3><p>沒有報案的事件不會出現。各區報案習慣可能不同，所以小差距不要當真。</p></div>
-    <div><h3>警方提醒別用這份資料看長期趨勢</h3><p>所以本站在 2026 年 12 月用警方的派出所報表核對過全奧克蘭的三年變化：住宅入室竊盜兩份都減少約 16%，整台車被偷都減少約 48%。單一地區的變化沒有逐區核對。</p></div>
+    <div><h3>警方提醒別用這份資料看長期趨勢</h3><p>所以本站在 2026 年 12 月用警方的派出所報表核對過全奧克蘭的三年變化：住宅入室竊盜兩份都減少約 16%，整台車被偷都減少約 48%。其他地方的變化沒有核對。</p></div>
     <div><h3>小區數字會跳動</h3><p>一個小區兩年常常只有幾十件。把滑鼠移到地圖上會看到件數和大概範圍，範圍重疊的兩個小區不能說誰比較安全。</p></div>
-    <div><h3>小區界線是舊的</h3><p>警方用 Stats NZ 的舊「Area Unit」分區，名稱跟房仲用的郊區名不一定一樣。居民數是用 Stats NZ 2025 年 250 公尺網格人口換算的估計。</p></div>
-    <div><h3>約 8% 的車輛案分不出類型</h3><p>警方有些車輛竊案沒有寫明是整台被偷還是車內財物，這裡沒有算進任何一類，所以兩類都略微偏低。</p></div>
+    <div><h3>小區界線是舊的</h3><p>警方用 Stats NZ 的舊「Area Unit」分區，名稱跟房仲用的郊區名不一定一樣。Chatham Islands 沒有列入。居民數是用 Stats NZ 2025 年 250 公尺網格人口換算的估計。</p></div>
+    <div><h3>約 9% 的車輛案分不出類型</h3><p>警方有些車輛竊案沒有寫明是整台被偷還是車內財物，這裡沒有算進任何一類，所以兩類都略微偏低。</p></div>
   </div>
 </section>
 
