@@ -1,4 +1,4 @@
-"""Turn two Reserve Bank files into the interest rate JSON the market and analysis pages read.
+"""Turn two Reserve Bank files into the interest rate JSON the market page reads.
 
 The Reserve Bank does not allow automated downloads, so a person saves these
 files into data/rbnz/ by hand:
@@ -52,8 +52,6 @@ if __name__ == "__main__":
     data = {
         "first": str(first),
         "ocr": {"latest": str(ocr.index[-1]), "changed": changed, "values": rows(ocr.reindex(months))},
-        # Every month in the B2 file: the OCR goes back further than the loan rates.
-        "ocrHistory": {"first": str(ocr.index[0]), "values": rows(ocr)},
         "loans": {
             "latest": str(loans.index[-1]),
             "values": {name: rows(loans[code].reindex(months)) for name, code in LOANS.items()},
