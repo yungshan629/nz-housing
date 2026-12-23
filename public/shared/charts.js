@@ -18,6 +18,19 @@ function ticks(low, high) {
   return Array.from({ length: to - from + 1 }, (_, i) => (from + i) * step);
 }
 
+/** Moves labels at the line ends apart, so that none covers another. */
+function spread(positions) {
+  const order = positions.map((_, i) => i).sort((a, b) => positions[a] - positions[b]);
+  const placed = [...positions];
+  for (let k = 1; k < order.length; k++) {
+    const overlap = placed[order[k - 1]] + 16 - placed[order[k]];
+    if (overlap <= 0) continue;
+    placed[order[k]] += overlap;
+    for (let j = 0; j <= k; j++) placed[order[j]] -= overlap / 2;
+  }
+  return placed;
+}
+
 /**
  * An empty chart and its scales. `right` is the space kept for labels at the line ends,
  * `values` decides the range of the vertical axis, and `every` is the months from one point to the next.
@@ -68,7 +81,8 @@ function track({ box, chart, width, right, points }, content, mark) {
 export function drawLines(box, { series, tip, ...options }) {
   const plot = frame(box, { points: series[0].values.length, values: series.flatMap(s => s.values).filter(v => v != null), ...options });
   const { chart, text, x, y, width, right } = plot;
-  for (const { colour, values, end } of series) {
+  const labels = spread(series.map(({ values }) => y(values.findLast(v => v != null))));
+  series.forEach(({ colour, values, end }, k) => {
     let path = '', pen = 'M';
     values.forEach((v, i) => {
       if (v == null) { pen = 'M'; return; }
@@ -78,8 +92,8 @@ export function drawLines(box, { series, tip, ...options }) {
     chart.append(svg('path', { class: `line ${colour}`, d: path }));
     const last = values.findLastIndex(v => v != null);
     chart.append(svg('circle', { class: `dot ${colour}`, r: 4, cx: x(last), cy: y(values[last]) }));
-    if (end) text(end, { class: 'end', x: width - right + 10, y: y(values[last]) + 4 });
-  }
+    if (end) text(end, { class: 'end', x: width - right + 10, y: labels[k] + 4 });
+  });
   const cursor = svg('line', { class: 'cursor', y1: TOP, y2: HEIGHT - BOTTOM, visibility: 'hidden' });
   const dots = series.map(({ colour }) => svg('circle', { class: `dot ${colour}`, r: 5, visibility: 'hidden' }));
   chart.append(cursor, ...dots);

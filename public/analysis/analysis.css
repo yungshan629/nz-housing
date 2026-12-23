@@ -1,0 +1,19 @@
+.finding { font-size: 18px; }
+#prices { margin-bottom: 18px; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--muted); }
+
+#scatter { position: relative; }
+#scatter svg { display: block; width: 100%; }
+#scatter circle { fill: var(--bar); stroke: var(--bg); stroke-width: 1; cursor: pointer; }
+#scatter circle.few { fill: var(--bg); stroke: var(--bar); stroke-width: 1.5; }
+#scatter circle:hover { stroke: var(--ink); stroke-width: 2; }
+#scatter circle.selected { fill: var(--ink); stroke: var(--bg); stroke-width: 2; }
+#scatter text { font-size: 12px; fill: var(--muted); pointer-events: none; }
+#scatter .grid { stroke: var(--line); }
+#scatter .guide { stroke: var(--muted); stroke-dasharray: 3 4; }
+#scatter .name { fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+#scatter .chosen { font-weight: 600; }
+
+#days { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 14px 0; }
+#days div { display: grid; align-content: start; gap: 2px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+#days b { font-size: 28px; line-height: 1.2; font-weight: 600; }
