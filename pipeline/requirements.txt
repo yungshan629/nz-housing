@@ -3,3 +3,4 @@ pandas
 python-calamine
 shapely>=2.1
 tableauhyperapi
+pyarrow

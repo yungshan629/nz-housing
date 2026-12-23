@@ -3,6 +3,7 @@
 New Zealand housing research for home buyers, built on public data.
 
 - **Market snapshot** (home page): charts of house prices, median sale price and sales for New Zealand, 66 cities and districts and Auckland's 21 local boards, with a ranking and a map of yearly changes, plus the Official Cash Rate and average home loan rates.
+- **Find a home**: visitors add the homes they are considering, and each gets a score out of 100 for its location, with reasons, on a map. They choose how much crime, past price growth, schools, public transport, parks, stores and views count. What they enter stays in their browser.
 - **Rents**: average weekly rent for new tenancies in the same areas, and rent by number of bedrooms up to September 2024, when the bedroom records stop being reliable.
 - **Crime by area**: reported crime across New Zealand's 66 cities and districts, Auckland's 21 local boards and 1,871 small areas.
 - **Flood maps**: the flood layers of 11 councils whose licence allows it, with the share of land around homes they cover for each small area, and links to the official maps everywhere else.
@@ -12,7 +13,8 @@ The site is in English and Traditional Chinese. The pages remember the city or d
 ## How it works
 
 - `public/` is the whole website: plain HTML, CSS and JavaScript with no build step.
-- Each language has its own pages (`public/en/`, `public/zh/`). Each page's code, styles and data are shared between languages (`public/market/`, `public/rent/`, `public/crime/`, `public/flood/`), and text built by scripts lives in its `strings.js`. `public/shared/` holds what every page uses.
+- Each language has its own pages (`public/en/`, `public/zh/`). Each page's code, styles and data are shared between languages (`public/market/`, `public/homes/`, `public/rent/`, `public/crime/`, `public/flood/`), and text built by scripts lives in its `strings.js`. `public/shared/` holds what every page uses.
+- `public/homes/score.js` does the scoring without any page code, so the page and `tools/score-homes.mjs` give the same answer. `public/homes/leaflet/` is an unmodified copy of Leaflet 1.9.4, apart from its source map link.
 - `pipeline/` holds the Python scripts that download the raw data and write the JSON files the pages read.
 - Cloudflare Workers serves `public/` as static assets and redeploys on every push to `main` (`wrangler.jsonc`).
 
@@ -36,6 +38,9 @@ python -m pipeline.crime.build
 
 python -m pipeline.flood.download
 python -m pipeline.flood.build
+
+python -m pipeline.homes.download
+python -m pipeline.homes.build
 ```
 
 The flood steps take about 10 and 6 minutes, and the build uses files from the crime steps. `pipeline/flood/sources.py` lists the layers and why others were left out. Check a layer's licence before adding it.
@@ -48,11 +53,21 @@ The outlines on the market and rent maps change only when the boundaries do. To 
 
 Other raw files go to `data/raw/`, which is not committed.
 
+The home finder's places come from one Overture Maps release, named in `pipeline/homes/download.py`. Its scores also use the market, crime and flood files.
+
 ## Run the site locally
 
 ```sh
 npx wrangler dev
 ```
+
+## Score homes from the command line
+
+```sh
+node tools/score-homes.mjs private/homes.json
+```
+
+Needs Node 22 or later. The top of the script describes the file. Real homes belong in `private/`, which is not committed.
 
 ## Method and limits
 
@@ -83,6 +98,14 @@ Flood maps:
 - The share is the part of each 250 m population block that the council maps as flooding, averaged over residents. It describes land, not houses.
 - Outlines are simplified. Blank land may not have been modelled. The maps say nothing about a particular house.
 
+Find a home:
+
+- The score covers location only, not the house, its title or its price. Factors without data are left out of the average and shown as missing.
+- Crime is the average rank of four reported crime rates among small areas. Price growth is the rank of the past ten years' index change, which is not a forecast.
+- Schools, transport, parks and stores use straight-line distance. School zones and how often buses and trains run are not included.
+- Mapped flooding within 30 m is a warning, not part of the score, and exists for 11 councils only.
+- The site never reads listing sites. It only links to their searches.
+
 ## Data sources
 
 - [Property and sales statistics](https://www.hud.govt.nz/stats-and-insights/property-and-sales-statistics), Ministry for Cities, Environment, Regions and Transport, CC BY 4.0. Percentage changes are our own calculation.
@@ -91,5 +114,8 @@ Flood maps:
 - [New Zealand Police, policedata.nz](https://www.police.govt.nz/about-us/publications-and-statistics/data-and-statistics/policedatanz), Victimisations Time and Place, CC BY 4.0. Rates are our own calculation.
 - Flood layers, CC BY 4.0, simplified by us: Auckland Council, the Christchurch, Tauranga, Palmerston North and Nelson city councils, and the Queenstown Lakes, New Plymouth, Gisborne, Marlborough, Taupō and Waipā district councils.
 - [Stats NZ](https://www.stats.govt.nz): Area Unit 2017, Local Board 2026 and clipped Territorial Authority 2023 boundaries, 250 m population grid, employee counts 2025.
+- [LINZ](https://www.linz.govt.nz): NZ Facilities (schools) and, through [Overture Maps](https://docs.overturemaps.org/attribution/) and OpenAddresses, NZ Addresses, CC BY 4.0.
+- Parks, bus stops and stations: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, Overture Maps Foundation, ODbL. The files in `public/homes/data/near/` and the stations in `places.json` are under the same licence.
+- Stores: Overture Maps Foundation places, CDLA Permissive 2.0, CC0 and Apache 2.0.
 
 No private house records are kept in this repository.

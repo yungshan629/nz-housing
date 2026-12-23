@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find a home</title>
+<meta name="description" content="Score and compare New Zealand homes by crime, past price growth, schools, transport, parks, stores and views, on a map.">
+<link rel="icon" href="data:,">
+<link rel="alternate" hreflang="en" href="/en/homes/">
+<link rel="alternate" hreflang="zh-Hant" href="/zh/homes/">
+<link rel="stylesheet" href="/homes/leaflet/leaflet.css">
+<link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="/shared/charts.css">
+<link rel="stylesheet" href="/homes/homes.css">
+<script src="/homes/homes.js" type="module"></script>
+</head>
+<body>
+<main>
+<header>
+  <nav class="site-nav">
+    <a href="/en/">Market snapshot</a>
+    <a href="/en/homes/" aria-current="page">Find a home</a>
+    <a href="/en/rent/">Rents</a>
+    <a href="/en/crime/">Crime by area</a>
+    <a href="/en/flood/">Flood maps</a>
+    <a href="/zh/homes/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a>
+  </nav>
+  <h1>Find a home</h1>
+  <p>Add the homes you are considering. Each gets a score out of 100 for its location, with the reasons, and the best comes first.</p>
+  <p class="muted">Your homes and settings stay in this browser and are not sent to this site. The background map comes from OpenStreetMap, which can see which part of the map you look at.</p>
+</header>
+
+<p id="error" role="alert" hidden>The data did not load. Please refresh the page.</p>
+
+<section>
+  <h2>1. Set your limits and search</h2>
+  <form id="limits" class="limits">
+    <label>Region<select id="place"></select></label>
+    <label>Highest price ($)<input id="max-price" type="number" inputmode="numeric" min="0" step="10000" placeholder="900000"></label>
+    <label>Fewest bedrooms<input id="min-bedrooms" type="number" inputmode="numeric" min="0" max="20" placeholder="3"></label>
+  </form>
+  <p class="muted">These open a search on each site in a new tab. On realestate.co.nz, and for regions other than Auckland on OneRoof, set the rest there. Facebook starts from the location in your own account.</p>
+  <div id="searches" class="row"></div>
+</section>
+
+<section>
+  <h2>2. Add a home</h2>
+  <form id="add" class="add">
+    <label class="wide">Address<input id="address" required autocomplete="off" placeholder="12 Example Street, Henderson"></label>
+    <label>Asking price ($), optional<input id="price" type="number" inputmode="numeric" min="0" step="1000"></label>
+    <label>Bedrooms, optional<input id="bedrooms" type="number" inputmode="numeric" min="0" max="20"></label>
+    <label class="wide">Listing link, optional<input id="link" type="url" placeholder="https://"></label>
+    <button class="button main" type="submit">Add and score</button>
+  </form>
+  <p id="note" role="status" class="muted"></p>
+  <div id="choices"></div>
+</section>
+
+<section>
+  <h2>3. Compare</h2>
+  <p id="examples" class="muted">These five homes are made up, to show how it works. They disappear when you add your own.</p>
+  <details>
+    <summary>What matters to you</summary>
+    <div>
+      <p class="muted">Crime counts most unless you change it. A factor set to “Ignore”, or without data, is left out of the score.</p>
+      <div id="weights"></div>
+      <button id="reset" class="button" type="button">Back to the defaults</button>
+    </div>
+  </details>
+  <div id="results">
+    <div id="map" role="region" aria-label="Map of the homes"></div>
+    <ol id="list"></ol>
+  </div>
+  <div class="row">
+    <span id="file-tools" hidden><button id="export" class="button" type="button">Save my list to a file</button></span>
+    <label class="button">Load a list from a file<input id="import" type="file" accept="application/json,.json" hidden></label>
+  </div>
+</section>
+
+<section>
+  <details>
+    <summary>How the score works and what it leaves out</summary>
+    <div class="notes">
+      <div><h3>Location only</h3><p>The score says nothing about the house itself, such as its condition, sun, noise, title or price. View the home and read the LIM and building reports.</p></div>
+      <div><h3>Crime</h3><p>Four kinds of reported crime in the small police area, ranked against every area in New Zealand. A higher score means fewer crimes per resident. Assaults in dwellings are missing from the police data.</p></div>
+      <div><h3>Past price growth</h3><p>How much the house price index rose in the district, or Auckland local board, over ten years, ranked against the others. Fast growth in the past does not mean fast growth ahead.</p></div>
+      <div><h3>Distances</h3><p>Measured in a straight line, not along roads. Full marks and zero marks: primary school 500 m and 3 km, secondary 1 and 6 km, train 500 m and 3 km, bus stop 200 m and 1 km, park 200 m and 1.5 km, supermarket 500 m and 5 km, big store 1 and 10 km.</p></div>
+      <div><h3>Public transport</h3><p>A stop at the door counts for 60 at most without a train station. How often services run is not included. Only stations with regular Auckland, Hamilton and Wellington region trains count.</p></div>
+      <div><h3>Schools</h3><p>Nearest is not the same as in zone. Check the zone with the Ministry of Education’s <a href="https://www.educationcounts.govt.nz/find-school">school finder</a>. The list has private schools too, and may miss recent changes.</p></div>
+      <div><h3>Flood map</h3><p>Shown as a warning and not scored. This site has layers for 11 councils only. See <a href="/en/flood/">flood maps</a>.</p></div>
+    </div>
+  </details>
+</section>
+
+<footer class="muted">Sources: addresses and schools, <a href="https://www.linz.govt.nz">Toitū Te Whenua Land Information New Zealand</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (addresses through <a href="https://docs.overturemaps.org/attribution/">Overture Maps Foundation</a>); parks, bus stops and stations, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="https://docs.overturemaps.org/attribution/">Overture Maps Foundation</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>; stores, <a href="https://docs.overturemaps.org/attribution/">Overture Maps Foundation</a>, <a href="https://cdla.dev/permissive-2-0/">CDLA Permissive 2.0</a> and others; crime, <a href="/en/crime/">New Zealand Police</a>; prices, <a href="/en/">Ministry for Cities, Environment, Regions and Transport</a>; flooding, <a href="/en/flood/">city and district councils</a>. Map drawn with <a href="https://leafletjs.com">Leaflet</a>. <a href="https://github.com/yungshan629/nz-housing">Source code</a></footer>
+</main>
+</body>
+</html>
