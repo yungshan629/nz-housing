@@ -69,6 +69,10 @@ node tools/score-homes.mjs private/homes.json
 
 Needs Node 22 or later. The top of the script describes the file. Real homes belong in `private/`, which is not committed.
 
+## House-hunting agent
+
+[`tools/house-agent.md`](tools/house-agent.md) tells an AI agent how to read a buyer's listing-alert emails and report only the homes worth viewing. `tools/new-listings.mjs` does the exact part: it finds each address, merges the same home from several sources, notices price changes, scores, and remembers what the buyer has been told. `tools/example/` holds made-up emails to try it with.
+
 ## Method and limits
 
 Market snapshot:
