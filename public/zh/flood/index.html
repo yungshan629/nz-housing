@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>紐西蘭淹水圖</title>
+<meta name="description" content="看紐西蘭各議會標示的淹水範圍，可以選城市、地區和小區。">
+<link rel="icon" href="data:,">
+<link rel="alternate" hreflang="en" href="/en/flood/">
+<link rel="alternate" hreflang="zh-Hant" href="/zh/flood/">
+<link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="/flood/flood.css">
+<script src="/flood/flood.js" type="module"></script>
+</head>
+<body>
+<main>
+<header>
+  <nav class="site-nav">
+    <a href="/zh/">市場快照</a>
+    <a href="/zh/crime/">各地治安</a>
+    <a href="/zh/flood/" aria-current="page">淹水圖</a>
+    <a href="/en/flood/" lang="en" hreflang="en">English</a>
+  </nav>
+  <h1>紐西蘭淹水圖</h1>
+  <p id="lead">—</p>
+  <p class="muted">這些圖用來比較地區，不能判斷某一間房子會不會淹水。</p>
+</header>
+
+<p id="error" role="alert" hidden>資料載入失敗，請重新整理頁面。</p>
+
+<div class="tools"><label for="area">城市或地區</label><select id="area"></select><button id="up" type="button" hidden></button></div>
+
+<div class="columns">
+  <section>
+    <h2 id="map-heading">—</h2>
+    <div class="tools"><span id="map-note" class="muted"></span><button id="zoom-out" type="button" hidden></button></div>
+    <div id="map"></div>
+    <div id="legend"></div>
+    <div id="about" class="muted"></div>
+  </section>
+  <section>
+    <h2 id="ranks-heading">—</h2>
+    <p id="ranks-note" class="muted"></p>
+    <select id="ranking" class="select" aria-label="要列出的小區"></select>
+    <div id="ranks"></div>
+  </section>
+</div>
+
+<section id="table-section" hidden>
+  <h2>全部小區</h2>
+  <p class="muted">點欄名可以排序。「無」表示住家周圍沒有土地在淹水範圍內，「－」表示這一區大部分沒有淹水模型。</p>
+  <div id="table" class="scroll" tabindex="0" role="region" aria-label="全部小區"><table><thead><tr id="columns"></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+
+<section>
+  <h2>看這些圖時要知道的事</h2>
+  <div class="notes">
+    <div><h3>不是針對某一間房子</h3><p>這些圖是以整個集水區畫的，不知道房子的地板高度、排水或擋土牆。買房前請到議會自己的地圖查地址，看 LIM 報告的淹水部分，有疑問就請專業人員到現場評估。</p></div>
+    <div><h3>空白不代表安全</h3><p>空白可能是沒有人做過模型，也可能是議會把另一種淹水畫在別的圖上。比較小的雨也可能因為排水管堵塞而淹水。</p></div>
+    <div><h3>每個議會畫的淹水不一樣</h3><p>有些用每年 1% 機率的大雨，基督城用更少見的大雨，有些則標出以前淹過的地方。一個城市的比例比另一個高，可能只是方法不同。</p></div>
+    <div><h3>百分比是什麼意思</h3><p>我們把全國分成 250 公尺的方格，算每格有多少土地在淹水範圍內，再依住在那裡的人數平均。它描述住家周圍的土地，不是會淹水的房子數量。</p></div>
+    <div><h3>這是簡化過的版本</h3><p>圖層是 2026 年 12 月下載的，為了讓網頁跑得快，邊線有簡化，可能差幾公尺，大範圍的地圖差更多。議會會更新地圖，他們的版本可能比較新。</p></div>
+    <div><h3>有些大城市沒有</h3><p>漢密爾頓、威靈頓和但尼丁都有淹水圖，但我們沒有找到授權清楚允許重畫的圖層。海水造成的淹水也不在這裡。政府預計在 2027 年 5 月前公開全國淹水圖。</p></div>
+  </div>
+</section>
+
+<footer class="muted">資料來源：Auckland Council, Christchurch City Council, Tauranga City Council, Queenstown Lakes District Council, Palmerston North City Council, New Plymouth District Council, Nelson City Council, Gisborne District Council, Marlborough District Council, Taupō District Council, Waipā District Council（淹水圖層，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，由本站簡化；各議會沒有為本頁背書，也不保證正確），<a href="https://www.stats.govt.nz">Stats NZ</a> 人口與分區界線。<a href="https://github.com/yungshan629/nz-housing">程式碼</a></footer>
+</main>
+</body>
+</html>

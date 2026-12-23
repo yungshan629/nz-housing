@@ -39,3 +39,6 @@ export function run(start) {
     $('#error').hidden = false;
   });
 }
+
+/** The address of an area's data file: file names have no macrons. */
+export const fileName = area => encodeURIComponent(area.normalize('NFD').replace(/\p{M}/gu, ''));

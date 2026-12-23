@@ -1,11 +1,10 @@
-import { AUCKLAND, CITIES, COUNTRY, areaName, savedArea, saveArea, setUpPicker, showArea } from '/shared/areas.js';
-import { $, el, language, loadJson, onWidthChange, run, svg } from '/shared/dom.js';
+import { AUCKLAND, CITIES, COUNTRY, REMOTE, areaName, savedArea, saveArea, setUpPicker, showArea } from '/shared/areas.js';
+import { $, el, fileName, language, loadJson, onWidthChange, run, svg } from '/shared/dom.js';
 import { drawLabels, fitMap, placeTip } from '/shared/map.js';
 import { STRINGS } from './strings.js';
 
 const TEXT = STRINGS[language];
 const KINDS = TEXT.kinds;
-const REMOTE = ['Great Barrier', 'Rodney', 'Franklin']; // left out when framing the map of Auckland
 const MIN_RESIDENTS = 1000;
 const FEW_CASES = 50; // below this, a rate can move a lot from one year to the next
 const RANKED = 20;
@@ -214,8 +213,7 @@ function draw() {
 
 async function loadShapes(name) {
   if (name === COUNTRY || smallShapes.has(name)) return;
-  const file = name.normalize('NFD').replace(/\p{M}/gu, ''); // file names have no macrons
-  smallShapes.set(name, await loadJson(new URL(`data/shapes/${encodeURIComponent(file)}.json`, import.meta.url)));
+  smallShapes.set(name, await loadJson(new URL(`data/shapes/${fileName(name)}.json`, import.meta.url)));
 }
 
 let latestChoice;

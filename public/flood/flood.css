@@ -1,0 +1,22 @@
+#map { position: relative; min-height: 320px; }
+#map svg { display: block; width: 100%; background: var(--panel); border-radius: 8px; }
+#map path { stroke: var(--bar-all); stroke-width: .6; fill: transparent; }
+#map .place { cursor: pointer; }
+#map .place:hover, #map .chosen { stroke: var(--ink); stroke-width: 1.5; }
+#map .mapped { fill: var(--bar); fill-opacity: .55; }
+#map .ground { fill: var(--panel); stroke: none; }
+#map .flood { fill: var(--bar); fill-opacity: .65; fill-rule: evenodd; stroke: none; pointer-events: none; }
+#map .unmodelled { fill: var(--bar-all); fill-opacity: .4; fill-rule: evenodd; stroke: none; pointer-events: none; }
+#map .faint { fill-opacity: .2; }
+#legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 10px 0; font-size: 13px; color: var(--muted); }
+#legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 5px; vertical-align: -2px; border: 1px solid var(--line); }
+
+#ranks button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 1fr) 5em; gap: 8px; align-items: center; width: 100%; font-size: 13px; padding: 3px 4px; border-radius: 4px; font-variant-numeric: tabular-nums; }
+#ranks button:hover, #ranks button[aria-pressed=true] { background: var(--panel); }
+#ranks button[aria-pressed=true] { font-weight: 600; }
+#ranks button:focus-visible { outline: 2px solid var(--ink); }
+#ranks i { display: block; height: 12px; border-radius: 0 4px 4px 0; background: var(--bar); }
+#ranks span:last-child { text-align: right; }
+#ranks .layer { grid-template-columns: minmax(0, 11em) minmax(0, 1fr); align-items: baseline; padding: 6px 4px; }
+#ranks .layer span:last-child { text-align: left; color: var(--muted); }
+#ranking { margin-bottom: 10px; }

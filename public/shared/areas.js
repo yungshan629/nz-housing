@@ -4,6 +4,7 @@ import { $, el, language } from './dom.js';
 export const COUNTRY = 'New Zealand';
 export const AUCKLAND = 'Auckland';
 export const CITIES = [AUCKLAND, 'Hamilton', 'Tauranga', 'Wellington', 'Christchurch', 'Dunedin', 'Queenstown-Lakes'];
+export const REMOTE = ['Great Barrier', 'Rodney', 'Franklin']; // boards left out when framing the map of Auckland
 
 const TEXT = {
   en: {

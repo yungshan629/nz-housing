@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Zealand flood maps</title>
+<meta name="description" content="See which land New Zealand councils map as likely to flood, by city, district and small area.">
+<link rel="icon" href="data:,">
+<link rel="alternate" hreflang="en" href="/en/flood/">
+<link rel="alternate" hreflang="zh-Hant" href="/zh/flood/">
+<link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="/flood/flood.css">
+<script src="/flood/flood.js" type="module"></script>
+</head>
+<body>
+<main>
+<header>
+  <nav class="site-nav">
+    <a href="/en/">Market snapshot</a>
+    <a href="/en/crime/">Crime by area</a>
+    <a href="/en/flood/" aria-current="page">Flood maps</a>
+    <a href="/zh/flood/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a>
+  </nav>
+  <h1>New Zealand flood maps</h1>
+  <p id="lead">—</p>
+  <p class="muted">These maps are for comparing areas. They cannot tell you whether a particular house will flood.</p>
+</header>
+
+<p id="error" role="alert" hidden>The data did not load. Please refresh the page.</p>
+
+<div class="tools"><label for="area">City or area</label><select id="area"></select><button id="up" type="button" hidden></button></div>
+
+<div class="columns">
+  <section>
+    <h2 id="map-heading">—</h2>
+    <div class="tools"><span id="map-note" class="muted"></span><button id="zoom-out" type="button" hidden></button></div>
+    <div id="map"></div>
+    <div id="legend"></div>
+    <div id="about" class="muted"></div>
+  </section>
+  <section>
+    <h2 id="ranks-heading">—</h2>
+    <p id="ranks-note" class="muted"></p>
+    <select id="ranking" class="select" aria-label="Areas to list"></select>
+    <div id="ranks"></div>
+  </section>
+</div>
+
+<section id="table-section" hidden>
+  <h2>All small areas</h2>
+  <p class="muted">Select a column heading to sort. “None” means no land around homes is on the flood map, and “–” means most of the area has no flood model.</p>
+  <div id="table" class="scroll" tabindex="0" role="region" aria-label="All small areas"><table><thead><tr id="columns"></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+
+<section>
+  <h2>Before you rely on these maps</h2>
+  <div class="notes">
+    <div><h3>They are not about one house</h3><p>The maps are drawn for whole catchments. They do not know your floor level, drains or retaining walls. Before you buy, look up the address on the council’s own map, read the flood section of the LIM report, and ask for a site-specific check if there is any doubt.</p></div>
+    <div><h3>Blank does not mean safe</h3><p>Land can be blank because nobody has modelled it, or because the council maps another kind of flooding separately. Pipes can also block in smaller storms.</p></div>
+    <div><h3>Councils map different floods</h3><p>Some use a storm with a 1% chance in any year, Christchurch uses a rarer one, and others mark places that flooded before. A higher share in one city than another may come only from the method.</p></div>
+    <div><h3>What the percentage means</h3><p>We split the country into 250 m squares, measured how much of each is on the flood map, and averaged that over the people who live there. It describes the land around homes, not the number of homes that would flood.</p></div>
+    <div><h3>This is a simplified copy</h3><p>We downloaded the layers in December 2026 and smoothed the outlines so the page loads quickly, so edges can be off by several metres, or more on the wider maps. Councils update their maps, so theirs may be newer.</p></div>
+    <div><h3>Some big cities are missing</h3><p>Hamilton, Wellington and Dunedin have flood maps, but we found no layer whose licence clearly lets us redraw it. Flooding from the sea is not covered here either. The government plans to publish a national flood map by May 2027.</p></div>
+  </div>
+</section>
+
+<footer class="muted">Sources: Auckland Council, Christchurch City Council, Tauranga City Council, Queenstown Lakes District Council, Palmerston North City Council, New Plymouth District Council, Nelson City Council, Gisborne District Council, Marlborough District Council, Taupō District Council, Waipā District Council (flood layers, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, simplified by us; the councils do not endorse this page and give no warranty) and <a href="https://www.stats.govt.nz">Stats NZ</a> population and boundaries. <a href="https://github.com/yungshan629/nz-housing">Source code</a></footer>
+</main>
+</body>
+</html>
