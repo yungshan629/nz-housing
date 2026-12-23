@@ -27,10 +27,16 @@
   </nav>
   <h1>找房子</h1>
   <p>加入你在考慮的房子，每間會依地點得到滿分 100 的分數和理由，分數高的排前面。</p>
-  <p class="muted">你的房子和設定只存在這個瀏覽器，不會傳到本站。底圖來自 OpenStreetMap，對方會知道你在看地圖的哪一帶。</p>
+  <p class="muted public-only">你的房子和設定只存在這個瀏覽器，不會傳到本站。底圖來自 OpenStreetMap，對方會知道你在看地圖的哪一帶。</p>
+  <p class="muted private-only" hidden>你的私人清單。只有你能開這一頁，房子存在本站的資料庫。</p>
 </header>
 
 <p id="error" role="alert" hidden>資料載入失敗，請重新整理頁面。</p>
+
+<section class="private-only" hidden>
+  <h2>通知信帶來的物件</h2>
+  <div id="alerts"></div>
+</section>
 
 <section>
   <h2>1. 設條件、去搜尋</h2>

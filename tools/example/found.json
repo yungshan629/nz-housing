@@ -1,7 +1,0 @@
-[
-  { "source": "Trade Me", "address": "2 Ratanui Street, Henderson, Auckland", "price": "Asking price $899,000", "bedrooms": 3, "link": "https://example.com/trademe/1" },
-  { "source": "Trade Me", "address": "135 Albert Street, Auckland Central", "price": "Auction", "bedrooms": 2, "link": "https://example.com/trademe/2" },
-  { "source": "Trade Me", "address": "Te Atatu Peninsula, Auckland", "price": "Enquiries over $950,000", "bedrooms": 4, "link": "https://example.com/trademe/3" },
-  { "source": "realestate.co.nz", "address": "2 Ratanui St, Henderson", "price": "$879,000", "bedrooms": 3, "link": "https://example.com/realestate/1" },
-  { "source": "realestate.co.nz", "address": "209 Great South Rd, Papakura", "price": "By negotiation", "bedrooms": 4, "link": "https://example.com/realestate/2" }
-]

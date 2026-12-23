@@ -42,3 +42,6 @@ label { display: grid; gap: 4px; font-size: 14px; }
 #weights { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 28px; margin: 12px 0; }
 #weights label { grid-template-columns: 1fr auto; }
 #weights input { grid-column: 1 / -1; padding: 0; accent-color: var(--bar); }
+
+.new { padding: 1px 6px; border-radius: 4px; background: var(--ink); color: var(--bg); font-size: 12px; }
+.unplaced { list-style: none; margin: 0; padding: 0; }

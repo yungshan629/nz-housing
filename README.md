@@ -14,8 +14,9 @@ The site is in English and Traditional Chinese. The pages remember the city or d
 
 - `public/` is the whole website: plain HTML, CSS and JavaScript with no build step.
 - Each language has its own pages (`public/en/`, `public/zh/`). Each page's code, styles and data are shared between languages (`public/market/`, `public/homes/`, `public/rent/`, `public/crime/`, `public/flood/`), and text built by scripts lives in its `strings.js`. `public/shared/` holds what every page uses.
-- `public/homes/score.js` does the scoring without any page code, so the page and `tools/score-homes.mjs` give the same answer. `public/homes/leaflet/` is an unmodified copy of Leaflet 1.9.4, apart from its source map link.
+- `public/homes/score.js` does the scoring without any page code, so the browser and the Worker share it. `public/homes/leaflet/` is an unmodified copy of Leaflet 1.9.4, apart from its source map link.
 - `pipeline/` holds the Python scripts that download the raw data and write the JSON files the pages read.
+- `worker/` is the private area under `/my/`, described below. No other page runs any server code.
 - Cloudflare Workers serves `public/` as static assets and redeploys on every push to `main` (`wrangler.jsonc`).
 
 ## Refresh the data
@@ -58,20 +59,23 @@ The home finder's places come from one Overture Maps release, named in `pipeline
 ## Run the site locally
 
 ```sh
+npm install
 npx wrangler dev
+npm test
 ```
 
-## Score homes from the command line
+## The private area
 
-```sh
-node tools/score-homes.mjs private/homes.json
-```
+`/my/en/` and `/my/zh/` are the home finder for the site's owner. New listings arrive by themselves from alert emails, already on the map with a score.
 
-Needs Node 22 or later. The top of the script describes the file. Real homes belong in `private/`, which is not committed.
+1. The owner forwards listing alerts from their mailbox to an address of this site. The site never sees the rest of the mailbox.
+2. Cloudflare Email Routing hands each email to `worker/index.js`. `worker/alerts.js` reads the addresses, prices, bedrooms and links by rule. It knows no site's layout, and it never opens a listing.
+3. The Worker finds each address in the site's own files, merges the same home from several senders, and saves it in a D1 database. Only the address, price, bedrooms and link are kept. The text of an email that could not be read is kept for 14 days, so that the rules can be fixed.
+4. The page scores the homes, marks new ones and price changes, and lists those without a full address for the owner to complete.
 
-## House-hunting agent
+Cloudflare Access guards `/my`, and the Worker checks its token on every request. Until `ACCESS_ISSUER`, `ACCESS_AUD` and the `DB` binding are set in `wrangler.jsonc`, the area stays closed.
 
-[`tools/house-agent.md`](tools/house-agent.md) tells an AI agent how to read a buyer's listing-alert emails and report only the homes worth viewing. `tools/new-listings.mjs` does the exact part: it finds each address, merges the same home from several sources, notices price changes, scores, and remembers what the buyer has been told. `tools/example/` holds made-up emails to try it with.
+To read another sender's alerts, check that its terms allow it, then add a line to `SENDERS` in `worker/alerts.js`.
 
 ## Method and limits
 

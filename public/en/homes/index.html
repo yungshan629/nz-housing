@@ -27,10 +27,16 @@
   </nav>
   <h1>Find a home</h1>
   <p>Add the homes you are considering. Each gets a score out of 100 for its location, with the reasons, and the best comes first.</p>
-  <p class="muted">Your homes and settings stay in this browser and are not sent to this site. The background map comes from OpenStreetMap, which can see which part of the map you look at.</p>
+  <p class="muted public-only">Your homes and settings stay in this browser and are not sent to this site. The background map comes from OpenStreetMap, which can see which part of the map you look at.</p>
+  <p class="muted private-only" hidden>Your private list. Only you can open this page; the homes are kept in this site’s database.</p>
 </header>
 
 <p id="error" role="alert" hidden>The data did not load. Please refresh the page.</p>
+
+<section class="private-only" hidden>
+  <h2>From your alert emails</h2>
+  <div id="alerts"></div>
+</section>
 
 <section>
   <h2>1. Set your limits and search</h2>

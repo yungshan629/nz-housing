@@ -1,0 +1,11 @@
+{
+  "name": "nz-housing",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "postal-mime": "4.3.0"
+  }
+}

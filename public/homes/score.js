@@ -1,6 +1,6 @@
 /**
  * Scores a home from its address: facts in, scores and reasons out.
- * Has no page code, so the home finder and tools/score-homes.mjs share it.
+ * Has no page code, so the home finder and the Worker share it.
  *
  * `load(path)` returns the parsed JSON at a path under public/, or null if there is none.
  */

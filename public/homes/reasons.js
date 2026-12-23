@@ -1,4 +1,4 @@
-/** The facts behind each score, in words. Shared by the page and tools/score-homes.mjs. */
+/** The facts behind each score, in words. */
 const far = metres => (metres < 950 ? `${Math.max(10, Math.round(metres / 10) * 10)} m` : `${(metres / 1000).toFixed(1)} km`);
 const signed = percent => `${percent > 0 ? '+' : percent < 0 ? '−' : ''}${Math.abs(percent).toFixed(0)}%`;
 const CRIMES = ['burglary', 'car', 'from_car', 'assault'];
