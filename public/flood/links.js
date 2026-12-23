@@ -6,7 +6,7 @@ const REGIONS = [
   ['https://www.waikatoregion.govt.nz/regional-hazards-portal/', 'Waikato Regional Council',
     ['Hamilton', 'Waikato District', 'Thames-Coromandel', 'Hauraki', 'Matamata-Piako', 'Waipā', 'Ōtorohanga', 'South Waikato', 'Waitomo', 'Taupō']],
   ['https://www.horizons.govt.nz/environment/district-advice', 'Horizons Regional Council',
-    ['Manawatū', 'Horowhenua', 'Rangitīkei', 'Whanganui', 'Ruapehu', 'Tararua', 'Palmerston North']],
+    ['Manawatū', 'Horowhenua', 'Rangitikei', 'Whanganui', 'Ruapehu', 'Tararua', 'Palmerston North']],
   ['https://www.gw.govt.nz/your-region/emergency-and-hazard-management/lim-hazard-information/', 'Greater Wellington Regional Council',
     ['Wellington', 'Lower Hutt', 'Upper Hutt', 'Porirua', 'Kāpiti Coast', 'Masterton', 'Carterton', 'South Wairarapa']],
   ['https://www.ecan.govt.nz/your-region/your-environment/natural-hazards/floods/know-your-flood-risk', 'Environment Canterbury',

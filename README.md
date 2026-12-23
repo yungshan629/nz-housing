@@ -3,6 +3,7 @@
 New Zealand housing research for home buyers, built on public data.
 
 - **Market snapshot** (home page): charts of house prices, median sale price and sales for New Zealand, 66 cities and districts and Auckland's 21 local boards, with a ranking and a map of yearly changes, plus the Official Cash Rate and average home loan rates.
+- **Rents**: average weekly rent for new tenancies in the same areas, and rent by number of bedrooms up to September 2024, when the bedroom records stop being reliable.
 - **Crime by area**: reported crime across New Zealand's 66 cities and districts, Auckland's 21 local boards and 1,871 small areas.
 - **Flood maps**: the flood layers of 11 councils whose licence allows it, with the share of land around homes they cover for each small area, and links to the official maps everywhere else.
 
@@ -11,7 +12,7 @@ The site is in English and Traditional Chinese. The pages remember the city or d
 ## How it works
 
 - `public/` is the whole website: plain HTML, CSS and JavaScript with no build step.
-- Each language has its own pages (`public/en/`, `public/zh/`). Each page's code, styles and data are shared between languages (`public/market/`, `public/crime/`, `public/flood/`), and text built by scripts lives in its `strings.js`. `public/shared/` holds what every page uses.
+- Each language has its own pages (`public/en/`, `public/zh/`). Each page's code, styles and data are shared between languages (`public/market/`, `public/rent/`, `public/crime/`, `public/flood/`), and text built by scripts lives in its `strings.js`. `public/shared/` holds what every page uses.
 - `pipeline/` holds the Python scripts that download the raw data and write the JSON files the pages read.
 - Cloudflare Workers serves `public/` as static assets and redeploys on every push to `main` (`wrangler.jsonc`).
 
@@ -27,6 +28,8 @@ python -m pipeline.market.build
 
 python -m pipeline.rates.build
 
+python -m pipeline.rent.build
+
 python -m pipeline.crime.download
 python -m pipeline.crime.extract
 python -m pipeline.crime.build
@@ -39,7 +42,9 @@ The flood steps take about 10 and 6 minutes, and the build uses files from the c
 
 The Reserve Bank does not allow automated downloads. Before `pipeline.rates.build`, save its B2 monthly file and B30 file into `data/rbnz/` by hand, and add any later OCR decision to `RECENT_DECISIONS` in that script.
 
-The outlines on the market map change only when the boundaries do. To redraw them, run `python -m pipeline.crime.download` and then `python -m pipeline.market.shapes`.
+Tenancy Services blocks automated downloads too. Before `pipeline.rent.build`, save its three rental bond files into `data/raw/rent/` by hand as `monthly-by-district.csv`, `quarterly-1993-2019.csv` and `quarterly-from-2020.csv`. `data/rent/sa2-areas.csv` says which district and local board each small area (SA2 2018) belongs to: the one holding most of its meshblocks.
+
+The outlines on the market and rent maps change only when the boundaries do. To redraw them, run `python -m pipeline.crime.download` and then `python -m pipeline.market.shapes`.
 
 Other raw files go to `data/raw/`, which is not committed.
 
@@ -56,6 +61,13 @@ Market snapshot:
 - Price changes use the three-month rolling house price index. Median prices and sales cover 12 months.
 - Areas with fewer than 300 sales a year are marked, because their yearly price change often moves two or three points in a month. The Chatham Islands are left out.
 - Data lags by about three months, and recent sales counts are revised up as councils report late sales.
+
+Rents:
+
+- Figures are geometric mean rents on bonds lodged for new tenancies, averaged over four quarters and weighted by bonds. They are not adjusted for the mix of homes. Areas with fewer than 100 bonds in the period get no figure, and those under 300 are marked.
+- Bedroom rents stop at the September 2024 quarter. After it, bonds with no bedroom count rise from about 7% to 27%; from late 2025 they nearly vanish while one-bedroom houses jump. Tenancy Services warns about wrong one-bedroom counts.
+- Bedroom and local board figures add up small areas, and the source withholds selections with fewer than five bonds. One-bedroom figures leave out rooms and boarding houses.
+- The housing ministry says these bond outputs are being rebuilt and that it does not yet have full confidence in them.
 
 Crime by area:
 
@@ -75,6 +87,7 @@ Flood maps:
 
 - [Property and sales statistics](https://www.hud.govt.nz/stats-and-insights/property-and-sales-statistics), Ministry for Cities, Environment, Regions and Transport, CC BY 4.0. Percentage changes are our own calculation.
 - [Reserve Bank of New Zealand](https://www.rbnz.govt.nz/statistics/series/data-file-index-page), source and copyright owner of tables B2 and B30.
+- [Rental bond data](https://www.tenancy.govt.nz/about-tenancy-services/data-and-statistics/rental-bond-data/), The Ministry of Business, Innovation and Employment, CC BY 3.0 NZ. Twelve-month averages, area totals and changes are our own calculation.
 - [New Zealand Police, policedata.nz](https://www.police.govt.nz/about-us/publications-and-statistics/data-and-statistics/policedatanz), Victimisations Time and Place, CC BY 4.0. Rates are our own calculation.
 - Flood layers, CC BY 4.0, simplified by us: Auckland Council, the Christchurch, Tauranga, Palmerston North and Nelson city councils, and the Queenstown Lakes, New Plymouth, Gisborne, Marlborough, Taupō and Waipā district councils.
 - [Stats NZ](https://www.stats.govt.nz): Area Unit 2017, Local Board 2026 and clipped Territorial Authority 2023 boundaries, 250 m population grid, employee counts 2025.

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>紐西蘭租金</title>
+<meta name="description" content="紐西蘭各城市、地區和奧克蘭小區新租約的平均每週租金，以及各房數的租金。">
+<link rel="icon" href="data:,">
+<link rel="alternate" hreflang="en" href="/en/rent/">
+<link rel="alternate" hreflang="zh-Hant" href="/zh/rent/">
+<link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="/shared/charts.css">
+<link rel="stylesheet" href="/rent/rent.css">
+<script src="/rent/rent.js" type="module"></script>
+</head>
+<body>
+<main>
+<header>
+  <nav class="site-nav">
+    <a href="/zh/">市場快照</a>
+    <a href="/zh/rent/" aria-current="page">租金</a>
+    <a href="/zh/crime/">各地治安</a>
+    <a href="/zh/flood/">淹水圖</a>
+    <a href="/en/rent/" lang="en" hreflang="en">English</a>
+  </nav>
+  <h1>紐西蘭租金</h1>
+  <p id="lead">—</p>
+  <p class="muted">資料來自新租約繳交的押金（bond），到 <span id="latest">—</span>為止。住在原本房子沒搬的人，租金通常比較低。住房部表示這份資料正在重建，還不能完全信任。</p>
+</header>
+
+<p id="error" role="alert" hidden>資料載入失敗，請重新整理頁面。</p>
+
+<section>
+  <div class="tools"><label for="area">城市或地區</label><select id="area"></select><button id="up" type="button" hidden></button></div>
+  <h2 id="rent-heading">—</h2>
+  <p class="muted">租金有淡旺季，所以每一點都是 12 個月的平均。出租的房子組成改變時，平均也會跟著變。</p>
+  <div class="pair">
+    <div>
+      <h3>平均每週租金</h3>
+      <div id="level" class="chart"></div>
+    </div>
+    <div>
+      <h3>和一年前相比</h3>
+      <div id="change" class="chart"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2 id="bedrooms-heading">—</h2>
+  <p class="warning"><b>這一段刻意只畫到 2024 年 9 月。</b>之後很多房子的房數沒有登記，或看起來登記錯了。一房在新押金中的比例，從 2025 年第三季的 14% 跳到 2026 年的一半以上，會讓一房的租金看起來最多貴了約四分之一。</p>
+  <div id="sizes"></div>
+  <p id="since" class="muted"></p>
+  <div id="bedrooms" class="chart"></div>
+</section>
+
+<section>
+  <h2 id="ranks-heading">—</h2>
+  <p class="muted">最近 12 個月的平均，最右欄是和一年前相比的變化。點一個地方，上面的圖會跟著換。有 * 的地方一年不到 300 份新押金，數字容易跳動。</p>
+  <div class="pair">
+    <div>
+      <select id="ranking" class="select" aria-label="要列出的地方"></select>
+      <div id="ranks"></div>
+    </div>
+    <div>
+      <div id="map"></div>
+      <div id="legend"></div>
+      <p id="map-note" class="muted"></p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <details>
+    <summary>全部數字的表格</summary>
+    <p class="muted">12 個月的平均每週租金。有 * 的欄位是到 2024 年 9 月為止的一年，那是房數紀錄最後可靠的時期。點欄名可以排序。</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="全部數字的表格"><table id="rents"><thead><tr id="columns"></tr></thead><tbody id="rows"></tbody></table></div>
+  </details>
+  <details>
+    <summary>看這些數字時要知道的事</summary>
+    <div class="notes">
+      <div><h3>只有新租約</h3><p>租約開始時才會繳押金，所以這些是剛談好的租金。沒有登記押金的租約不在裡面。</p></div>
+      <div><h3>這裡的「平均」是什麼</h3><p>用的是幾何平均，比較不會被少數很貴的房子拉高。公開資料中也只有這種平均，可以正確合併不同郊區和季度。</p></div>
+      <div><h3>為什麼房數租金只到 2024 年</h3><p>2024 年 9 月以前，約 7% 的押金沒有登記房數。2025 年增加到約四分之一，幾乎都是獨立屋。2025 年底起，沒登記的幾乎消失，一房的獨立屋卻暴增，所以那些房子很可能被登記成一房。這是本站的判斷。發布單位 Tenancy Services 也提醒，很多一房紀錄的房數可能有誤，但沒有說明原因。</p></div>
+      <div><h3>各地的房數租金</h3><p>這是把一季至少有五份同房數押金的郊區加起來算的，所以會偏向出租房子多的郊區。一個地方一年至少要有 100 份才會列出。一房不含單獨出租的房間和寄宿屋。</p></div>
+      <div><h3>奧克蘭的小區</h3><p>也是由郊區加總而來，跨界的郊區算在占大部分的那個小區。Great Barrier 的押金太少，沒有數字。Chatham Islands 沒有列入。</p></div>
+    </div>
+  </details>
+</section>
+
+<footer class="muted">資料來源：<a href="https://www.tenancy.govt.nz/about-tenancy-services/data-and-statistics/rental-bond-data/">租屋押金資料</a>，The Ministry of Business, Innovation and Employment（<a href="https://creativecommons.org/licenses/by/3.0/nz/">CC BY 3.0 NZ</a>），12 個月平均、各地加總和變化為自行計算。分區界線：<a href="https://www.stats.govt.nz">Stats NZ</a>。<a href="https://github.com/yungshan629/nz-housing">程式碼</a></footer>
+</main>
+</body>
+</html>

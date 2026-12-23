@@ -1,0 +1,24 @@
+#lead { font-size: 18px; }
+#sizes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 14px 0; }
+#sizes div { display: grid; align-content: start; gap: 2px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+#sizes b { font-size: 28px; line-height: 1.2; font-weight: 600; }
+.warning { border-left: 3px solid var(--series-2); padding: 2px 0 2px 14px; }
+
+#ranks button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 1fr) 3.2em 4em; gap: 8px; align-items: center; width: 100%; font-size: 13px; padding: 3px 4px; border-radius: 4px; font-variant-numeric: tabular-nums; }
+#ranks button:hover, #ranks button[aria-pressed=true] { background: var(--panel); }
+#ranks button[aria-pressed=true] { font-weight: 600; }
+#ranks button:focus-visible { outline: 2px solid var(--ink); }
+#ranks i { display: block; height: 12px; border-radius: 0 4px 4px 0; background: var(--bar); }
+#ranks .few :is(span, i) { opacity: .6; }
+#ranks span:nth-of-type(n+2) { text-align: right; }
+#ranking { margin-bottom: 10px; }
+
+#map { position: relative; }
+#map svg { display: block; width: 100%; background: var(--panel); border-radius: 8px; }
+#map path { stroke: var(--bg); stroke-width: 1; cursor: pointer; }
+#map path.unknown { stroke: var(--bar-all); stroke-dasharray: 3 2; }
+#map path:hover, #map path.selected { stroke: var(--ink); stroke-width: 2; }
+#legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+#legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 5px; vertical-align: -2px; border: 1px solid var(--line); }
+
+#rents :is(th, td):nth-child(2) { text-align: right; }

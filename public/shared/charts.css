@@ -1,0 +1,25 @@
+:root { --rise: var(--series-2); --fall: var(--bar); --same: #dedede; }
+@media (prefers-color-scheme: dark) { :root { --same: #474747; } }
+
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 32px; }
+@media (max-width: 800px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; touch-action: pan-y; }
+.chart text { font-size: 12px; fill: var(--muted); }
+.chart .end { font-size: 13px; font-weight: 600; fill: var(--ink); }
+.chart .grid { stroke: var(--line); }
+.chart .zero, .chart .cursor { stroke: var(--muted); }
+.chart .line { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.chart .dot { stroke: var(--bg); stroke-width: 2; }
+.chart .active { opacity: .5; }
+.main { stroke: var(--ink); fill: var(--ink); }
+.ocr { stroke: var(--bar); fill: var(--bar); }
+.oneYear { stroke: var(--series-2); fill: var(--series-2); }
+.floating { stroke: var(--series-3); fill: var(--series-3); }
+rect.rise { fill: var(--rise); }
+rect.fall { fill: var(--fall); }
+
+details { border-top: 1px solid var(--line); padding-top: 14px; }
+details + details { margin-top: 14px; }
+summary { cursor: pointer; font-weight: 600; }
+details > :last-child { margin-top: 14px; }

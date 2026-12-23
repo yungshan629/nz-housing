@@ -1,6 +1,3 @@
-:root { --rise: var(--series-2); --fall: var(--bar); --same: #dedede; }
-@media (prefers-color-scheme: dark) { :root { --same: #474747; } }
-
 #lead { font-size: 18px; }
 #metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 28px; }
 #metrics button { font: inherit; color: inherit; text-align: left; cursor: pointer; display: grid; align-content: start; gap: 2px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
@@ -16,24 +13,6 @@
   #metrics b { font-size: 24px; }
   #metrics .muted { grid-column: 1 / -1; }
 }
-
-.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 32px; }
-@media (max-width: 800px) { .pair { grid-template-columns: minmax(0, 1fr); } }
-.chart { position: relative; }
-.chart svg { display: block; width: 100%; touch-action: pan-y; }
-.chart text { font-size: 12px; fill: var(--muted); }
-.chart .end { font-size: 13px; font-weight: 600; fill: var(--ink); }
-.chart .grid { stroke: var(--line); }
-.chart .zero, .chart .cursor { stroke: var(--muted); }
-.chart .line { fill: none; stroke-width: 2; stroke-linejoin: round; }
-.chart .dot { stroke: var(--bg); stroke-width: 2; }
-.chart .active { opacity: .5; }
-.main { stroke: var(--ink); fill: var(--ink); }
-.ocr { stroke: var(--bar); fill: var(--bar); }
-.oneYear { stroke: var(--series-2); fill: var(--series-2); }
-.floating { stroke: var(--series-3); fill: var(--series-3); }
-rect.rise { fill: var(--rise); }
-rect.fall { fill: var(--fall); }
 
 #ranks button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 1fr) 4em; gap: 8px; align-items: center; width: 100%; font-size: 13px; padding: 2px 4px; border-radius: 4px; font-variant-numeric: tabular-nums; }
 #ranks button:hover, #ranks button[aria-pressed=true] { background: var(--panel); }
@@ -54,9 +33,5 @@ rect.fall { fill: var(--fall); }
 #scale { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; color: var(--muted); }
 #scale i { width: 140px; height: 10px; border-radius: 5px; background: linear-gradient(to right in oklab, var(--fall), var(--same), var(--rise)); }
 
-details { border-top: 1px solid var(--line); padding-top: 14px; }
-details + details { margin-top: 14px; }
-summary { cursor: pointer; font-weight: 600; }
-details > :last-child { margin-top: 14px; }
 #market td:nth-child(2), #market th:nth-child(2) { text-align: right; }
 #ranking { margin-bottom: 10px; }

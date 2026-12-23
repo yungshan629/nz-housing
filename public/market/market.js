@@ -1,7 +1,7 @@
 import { $, el, language, loadJson, onWidthChange, run, svg } from '/shared/dom.js';
 import { AUCKLAND, CITIES, COUNTRY, areaName, savedArea, saveArea, setUpPicker, showArea } from '/shared/areas.js';
 import { drawLabels, fitMap, placeTip, surroundings } from '/shared/map.js';
-import { drawChanges, drawLines, monthDate } from './charts.js';
+import { drawChanges, drawLines, monthDate } from '/shared/charts.js';
 import { STRINGS } from './strings.js';
 
 const TEXT = STRINGS[language];

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Zealand rents</title>
+<meta name="description" content="Average weekly rents for new tenancies in New Zealand cities, districts and Auckland local boards, and by number of bedrooms.">
+<link rel="icon" href="data:,">
+<link rel="alternate" hreflang="en" href="/en/rent/">
+<link rel="alternate" hreflang="zh-Hant" href="/zh/rent/">
+<link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="/shared/charts.css">
+<link rel="stylesheet" href="/rent/rent.css">
+<script src="/rent/rent.js" type="module"></script>
+</head>
+<body>
+<main>
+<header>
+  <nav class="site-nav">
+    <a href="/en/">Market snapshot</a>
+    <a href="/en/rent/" aria-current="page">Rents</a>
+    <a href="/en/crime/">Crime by area</a>
+    <a href="/en/flood/">Flood maps</a>
+    <a href="/zh/rent/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a>
+  </nav>
+  <h1>New Zealand rents</h1>
+  <p id="lead">—</p>
+  <p class="muted">Figures come from bonds lodged for new tenancies, up to <span id="latest">—</span>. People who stay in the same home often pay less. The housing ministry says this dataset is being rebuilt and is not yet fully reliable.</p>
+</header>
+
+<p id="error" role="alert" hidden>The data did not load. Please refresh the page.</p>
+
+<section>
+  <div class="tools"><label for="area">City or area</label><select id="area"></select><button id="up" type="button" hidden></button></div>
+  <h2 id="rent-heading">—</h2>
+  <p class="muted">Each point covers 12 months, because rents follow the seasons. The average moves when the mix of homes rented changes.</p>
+  <div class="pair">
+    <div>
+      <h3>Average rent a week</h3>
+      <div id="level" class="chart"></div>
+    </div>
+    <div>
+      <h3>Change from a year earlier</h3>
+      <div id="change" class="chart"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2 id="bedrooms-heading">—</h2>
+  <p class="warning"><b>This part stops at September 2024 on purpose.</b> After that, the number of bedrooms is missing or looks wrong for many homes. One-bedroom homes jump from 14% of new bonds in the third quarter of 2025 to more than half in 2026, which would make their rent look up to a quarter higher.</p>
+  <div id="sizes"></div>
+  <p id="since" class="muted"></p>
+  <div id="bedrooms" class="chart"></div>
+</section>
+
+<section>
+  <h2 id="ranks-heading">—</h2>
+  <p class="muted">Averages over the latest 12 months. The last column is the change from a year earlier. Select an area to see its charts above. Areas marked * had fewer than 300 new bonds in the year, so their figures jump around.</p>
+  <div class="pair">
+    <div>
+      <select id="ranking" class="select" aria-label="Areas to list"></select>
+      <div id="ranks"></div>
+    </div>
+    <div>
+      <div id="map"></div>
+      <div id="legend"></div>
+      <p id="map-note" class="muted"></p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <details>
+    <summary>All figures in a table</summary>
+    <p class="muted">Average weekly rent over 12 months. Columns marked * are for the year to September 2024, the last period with reliable bedroom records. Select a column heading to sort.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="All figures in a table"><table id="rents"><thead><tr id="columns"></tr></thead><tbody id="rows"></tbody></table></div>
+  </details>
+  <details>
+    <summary>Before you rely on these numbers</summary>
+    <div class="notes">
+      <div><h3>New tenancies only</h3><p>A bond is lodged when a tenancy starts, so these are rents people have just agreed to. Tenancies with no bond lodged are missing.</p></div>
+      <div><h3>What “average” means here</h3><p>We use the geometric mean, which very high rents pull up less than a simple average. It is also the only published average that can be combined correctly across suburbs and quarters.</p></div>
+      <div><h3>Why bedroom rents stop in 2024</h3><p>Until September 2024, about 7% of bonds had no number of bedrooms. By 2025 it was about a quarter, nearly all houses. From late 2025 that share almost disappears while one-bedroom houses jump, so those homes seem to have been entered as one-bedroom. That is our reading. The publisher, Tenancy Services, warns that many one-bedroom records may have the wrong number of bedrooms, but gives no cause.</p></div>
+      <div><h3>Bedroom figures for areas</h3><p>These add up suburbs with at least five such bonds in a quarter, so they lean towards suburbs with many rentals. An area needs at least 100 of those bonds in a year. One-bedroom figures leave out single rooms and boarding houses.</p></div>
+      <div><h3>Auckland’s local boards</h3><p>These are added up from suburbs too, and a suburb on a boundary counts towards the board that holds most of it. Great Barrier has too few bonds. The Chatham Islands are left out.</p></div>
+    </div>
+  </details>
+</section>
+
+<footer class="muted">Source: <a href="https://www.tenancy.govt.nz/about-tenancy-services/data-and-statistics/rental-bond-data/">rental bond data</a>, The Ministry of Business, Innovation and Employment, <a href="https://creativecommons.org/licenses/by/3.0/nz/">CC BY 3.0 NZ</a>. The 12-month averages, area totals and changes are our own calculation. Boundaries: <a href="https://www.stats.govt.nz">Stats NZ</a>. <a href="https://github.com/yungshan629/nz-housing">Source code</a></footer>
+</main>
+</body>
+</html>

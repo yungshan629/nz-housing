@@ -1,5 +1,5 @@
-/** Line and bar charts over months, with a tooltip for the month under the pointer. */
-import { el, svg } from '/shared/dom.js';
+/** Line and bar charts over months or quarters, with a tooltip for the one under the pointer. */
+import { el, svg } from './dom.js';
 
 const HEIGHT = 260;
 const TOP = 12, BOTTOM = 24, LEFT = 48;
@@ -20,13 +20,13 @@ function ticks(low, high) {
 
 /**
  * An empty chart and its scales. `right` is the space kept for labels at the line ends,
- * and `values` decides the range of the vertical axis.
+ * `values` decides the range of the vertical axis, and `every` is the months from one point to the next.
  */
-function frame(box, { label, first, months, values, right, yearStep, axis }) {
+function frame(box, { label, first, points, values, right, yearStep, axis, every = 1 }) {
   const width = box.clientWidth;
   const levels = ticks(Math.min(...values), Math.max(...values));
   const low = levels[0], high = levels.at(-1);
-  const x = i => LEFT + (i / (months - 1)) * (width - LEFT - right);
+  const x = i => LEFT + (i / (points - 1)) * (width - LEFT - right);
   const y = v => HEIGHT - BOTTOM - ((v - low) / (high - low)) * (HEIGHT - TOP - BOTTOM);
   const chart = svg('svg', { viewBox: `0 0 ${width} ${HEIGHT}`, height: HEIGHT, role: 'img', 'aria-label': label });
   const text = (content, attributes) => {
@@ -38,22 +38,22 @@ function frame(box, { label, first, months, values, right, yearStep, axis }) {
     chart.append(svg('line', { class: v === 0 ? 'zero' : 'grid', x1: LEFT, x2: width - right, y1: y(v), y2: y(v) }));
     text(axis(v), { x: LEFT - 8, y: y(v) + 4, 'text-anchor': 'end' });
   }
-  for (let i = 0; i < months; i++) {
-    const date = monthDate(first, i);
+  for (let month = 0; month <= (points - 1) * every; month++) {
+    const date = monthDate(first, month);
     if (date.getUTCMonth() === 0 && date.getUTCFullYear() % yearStep === 0) {
-      text(date.getUTCFullYear(), { x: x(i), y: HEIGHT - 6, 'text-anchor': 'middle' });
+      text(date.getUTCFullYear(), { x: x(month / every), y: HEIGHT - 6, 'text-anchor': 'middle' });
     }
   }
-  return { box, chart, text, x, y, width, right, months };
+  return { box, chart, text, x, y, width, right, points };
 }
 
-/** Shows a tooltip for the month nearest the pointer; `mark` highlights that month. */
-function track({ box, chart, width, right, months }, content, mark) {
+/** Shows a tooltip for the point nearest the pointer; `mark` highlights it. */
+function track({ box, chart, width, right, points }, content, mark) {
   const tip = el('div', { className: 'tip', hidden: true });
   chart.onpointermove = chart.onpointerdown = event => {
     const left = event.clientX - box.getBoundingClientRect().left;
     const position = (left - LEFT) / (width - LEFT - right);
-    const i = Math.max(0, Math.min(months - 1, Math.round(position * (months - 1))));
+    const i = Math.max(0, Math.min(points - 1, Math.round(position * (points - 1))));
     tip.replaceChildren(...content(i));
     tip.hidden = false;
     tip.style.left = `${left + 14 + tip.offsetWidth > width ? Math.max(0, left - tip.offsetWidth - 14) : left + 14}px`;
@@ -66,7 +66,7 @@ function track({ box, chart, width, right, months }, content, mark) {
 
 /** Lines with their last value written at the end. Each series has a colour class, values and an end label. */
 export function drawLines(box, { series, tip, ...options }) {
-  const plot = frame(box, { months: series[0].values.length, values: series.flatMap(s => s.values).filter(v => v != null), ...options });
+  const plot = frame(box, { points: series[0].values.length, values: series.flatMap(s => s.values).filter(v => v != null), ...options });
   const { chart, text, x, y, width, right } = plot;
   for (const { colour, values, end } of series) {
     let path = '', pen = 'M';
@@ -94,9 +94,9 @@ export function drawLines(box, { series, tip, ...options }) {
   });
 }
 
-/** One bar a month, above or below zero, with the last value written beside it. */
+/** One bar a point, above or below zero, with the last value written beside it. */
 export function drawChanges(box, { values, end, tip, ...options }) {
-  const plot = frame(box, { months: values.length, values: [0, ...values.filter(v => v != null)], ...options });
+  const plot = frame(box, { points: values.length, values: [0, ...values.filter(v => v != null)], ...options });
   const { chart, text, x, y, width, right } = plot;
   const step = x(1) - x(0), barWidth = step > 3 ? step - 1 : step * .75;
   const bars = values.map((v, i) => {
