@@ -16,7 +16,7 @@ const REGIONS = [
   ['https://www.es.govt.nz/environment/managing-natural-hazards/southland-natural-hazards-portal', 'Environment Southland',
     ['Invercargill', 'Gore', 'Southland District']],
   ['https://experience.arcgis.com/experience/cbde7f2134404f4d90adce5396a0a630', 'Auckland Council Flood Viewer', ['Auckland']],
-  ['https://ccc.govt.nz/services/water-and-drainage/stormwater-and-drainage/flooding/floorlevelmap', 'Christchurch City Council', ['Christchurch']],
+  ['https://ccc.govt.nz/services/water-and-drainage/stormwater-and-drainage/flooding-and-floor-levels', 'Christchurch City Council', ['Christchurch']],
   ['https://www.tauranga.govt.nz/floodmaps', 'Tauranga City Council', ['Tauranga']],
   ['https://nelson.govt.nz/6environment/natural-hazards/river-flooding', 'Nelson City Council', ['Nelson']],
   ['https://www.npdc.govt.nz/home-and-property/water-wastewater-and-stormwater/stormwater/stormwater-flooding-hazard-information/',

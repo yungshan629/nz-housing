@@ -124,7 +124,6 @@ function link(url, text) {
 /** What the layer means, and where to look up an address. */
 function drawAbout() {
   const council = councilLink(district());
-  const national = link(NATIONAL, TEXT.nationalMap);
   const rows = [];
   if (isMapped()) {
     const layer = TEXT.layers[district()];
@@ -132,7 +131,8 @@ function drawAbout() {
   } else if (state.area !== COUNTRY) {
     rows.push(el('p', {}, TEXT.notHereLong(areaName(state.area))));
   }
-  rows.push(el('p', {}, ...(council ? [TEXT.checkAddress, link(council.url, council.name), TEXT.or, national, TEXT.stop] : [TEXT.checkNational, national, TEXT.stop])));
+  rows.push(el('p', {}, ...(council ? [TEXT.checkAddress, link(council.url, council.name), TEXT.stop] : []),
+    TEXT.nationalBefore, link(NATIONAL, TEXT.nationalMap), TEXT.nationalAfter));
   $('#about').replaceChildren(...rows);
 }
 
