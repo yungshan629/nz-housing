@@ -8,8 +8,8 @@ const SCALE = 1e5;
 const BUCKETS = 1024, TILES = 10; // the same numbers are in pipeline/homes/build.py
 const METRES = 111_320; // in a degree of latitude
 
-export const FACTORS = ['crime', 'growth', 'schools', 'transport', 'parks', 'stores', 'views'];
-export const DEFAULT_WEIGHTS = { crime: 5, growth: 3, schools: 3, transport: 3, parks: 2, stores: 2, views: 2 };
+export const FACTORS = ['crime', 'growth', 'schools', 'transport', 'parks', 'stores', 'medical', 'views'];
+export const DEFAULT_WEIGHTS = { crime: 5, growth: 3, schools: 3, transport: 3, parks: 2, stores: 2, medical: 2, views: 2 };
 const CRIMES = ['burglary', 'car', 'from_car', 'assault'];
 const GROWTH_YEARS = 10;
 const NEAR_FLOOD = 30; // metres: the outlines are simplified
@@ -18,6 +18,7 @@ const NEAR_FLOOD = 30; // metres: the outlines are simplified
 const RANGES = {
   primary: [500, 3000], secondary: [1000, 6000], station: [500, 3000], stop: [200, 1000],
   park: [200, 1500], groceries: [500, 5000], bigStore: [1000, 10000],
+  clinic: [500, 5000], hospital: [5000, 30000],
 };
 const BUS_ONLY = 0.6; // a bus stop at the door is worth this much of a train station
 
@@ -201,7 +202,7 @@ export function createScorer(load) {
     const school = level => nearestOf(home, places.schools.filter(s => s[1].includes(level)), ([name, , x, y]) => at(name, x, y));
     const store = groceries => nearestOf(home, places.stores.filter(s => s[1] === groceries), ([name, , x, y]) => at(name, x, y));
     const primary = school('p'), secondary = school('s'), groceries = store(1), bigStore = store(0);
-    const station = nearestOf(home, places.stations, ([name, x, y]) => at(name, x, y));
+    const [station, clinic, hospital] = [places.stations, places.clinics, places.hospitals].map(list => nearestOf(home, list, place => at(...place)));
     const stop = nearestOf(home, near.stops, ([lon, lat]) => ({ lon, lat }));
     let park = null;
     for (const [name, hectares, rings] of near.parks) {
@@ -219,6 +220,7 @@ export function createScorer(load) {
         transport: { score: Math.max(byTrain, byBus), station: station.metres < 10_000 ? station : null, stop },
         parks: { score: park ? closeness(park.metres, RANGES.park) : 0, park },
         stores: { score: mean([closeness(groceries.metres, RANGES.groceries), closeness(bigStore.metres, RANGES.bigStore)]), groceries, bigStore },
+        medical: { score: mean([closeness(clinic.metres, RANGES.clinic), closeness(hospital.metres, RANGES.hospital)]), clinic, hospital },
         views: home.view ? { score: (home.view - 1) * 25, view: home.view } : null,
       },
     };

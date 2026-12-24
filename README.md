@@ -3,7 +3,7 @@
 New Zealand housing research for home buyers, built on public data.
 
 - **Market snapshot** (home page): charts of house prices, median sale price and sales for New Zealand, 66 cities and districts and Auckland's 21 local boards, with a ranking and a map of yearly changes, plus the Official Cash Rate and average home loan rates.
-- **Find a home**: visitors add the homes they are considering, and each gets a score out of 100 for its location, with reasons, on a map. They choose how much crime, past price growth, schools, public transport, parks, stores and views count. What they enter stays in their browser.
+- **Find a home**: visitors add the homes they are considering, and each gets a score out of 100 for its location, with reasons, on a map. They choose how much crime, past price growth, schools, public transport, parks, stores, medical care and views count. What they enter stays in their browser.
 - **Rents**: average weekly rent for new tenancies in the same areas, and rent by number of bedrooms up to September 2024, when the bedroom records stop being reliable.
 - **Crime by area**: reported crime across New Zealand's 66 cities and districts, Auckland's 21 local boards and 1,871 small areas.
 - **Flood maps**: the flood layers of 11 councils whose licence allows it, with the share of land around homes they cover for each small area, and links to the official maps everywhere else.
@@ -110,7 +110,8 @@ Find a home:
 
 - The score covers location only, not the house, its title or its price. Factors without data are left out of the average and shown as missing.
 - Crime is the average rank of four reported crime rates among small areas. Price growth is the rank of the past ten years' index change, which is not a forecast.
-- Schools, transport, parks and stores use straight-line distance. School zones and how often buses and trains run are not included.
+- Clinics are picked by name from Overture's places, which miss some practices. Whether a practice takes new patients is not known. Emergency departments are a hand-checked list in `pipeline/homes/build.py`.
+- Schools, transport, parks, stores and medical care use straight-line distance. School zones and how often buses and trains run are not included.
 - Mapped flooding within 30 m is a warning, not part of the score, and exists for 11 councils only.
 - The site never reads listing sites. It only links to their searches.
 
@@ -122,8 +123,8 @@ Find a home:
 - [New Zealand Police, policedata.nz](https://www.police.govt.nz/about-us/publications-and-statistics/data-and-statistics/policedatanz), Victimisations Time and Place, CC BY 4.0. Rates are our own calculation.
 - Flood layers, CC BY 4.0, simplified by us: Auckland Council, the Christchurch, Tauranga, Palmerston North and Nelson city councils, and the Queenstown Lakes, New Plymouth, Gisborne, Marlborough, Taupō and Waipā district councils.
 - [Stats NZ](https://www.stats.govt.nz): Area Unit 2017, Local Board 2026 and clipped Territorial Authority 2023 boundaries, 250 m population grid, employee counts 2025.
-- [LINZ](https://www.linz.govt.nz): NZ Facilities (schools) and, through [Overture Maps](https://docs.overturemaps.org/attribution/) and OpenAddresses, NZ Addresses, CC BY 4.0.
+- [LINZ](https://www.linz.govt.nz): NZ Facilities (schools and hospitals) and, through [Overture Maps](https://docs.overturemaps.org/attribution/) and OpenAddresses, NZ Addresses, CC BY 4.0.
 - Parks, bus stops and stations: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, Overture Maps Foundation, ODbL. The files in `public/homes/data/near/` and the stations in `places.json` are under the same licence.
-- Stores: Overture Maps Foundation places, CDLA Permissive 2.0, CC0 and Apache 2.0.
+- Stores and clinics: Overture Maps Foundation places, CDLA Permissive 2.0, CC0 and Apache 2.0.
 
 No private house records are kept in this repository.

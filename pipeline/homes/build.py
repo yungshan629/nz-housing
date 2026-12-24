@@ -1,8 +1,8 @@
-"""Turn addresses, schools, stores, stations, parks and bus stops into files the home finder reads.
+"""Turn addresses, schools, stores, clinics, parks and other places into files the home finder reads.
 
 - addresses/<n>.json: every address, split by street name so that a visitor's
   browser finds an address without sending it to anyone.
-- places.json: schools, large stores and train stations for the whole country.
+- places.json: schools, large stores, train stations, clinics and hospitals for the whole country.
 - near/<tile>.json: parks and bus stops in one tenth of a degree.
 Coordinates are whole numbers: degrees times 100,000, about a metre.
 """
@@ -42,6 +42,34 @@ CHAINS = {
 }
 STORE_KINDS = {"food_and_beverage_store", "department_store", "hardware_home_and_garden_store", "warehouse_club_store", "shopping"}
 SAME_STORE = 0.004  # degrees, about 400 m: one shop is often listed more than once
+
+# General practices and urgent care, picked by name because the source's own categories are unreliable.
+CLINIC_KINDS = {
+    "health_care", "outpatient_care_facility", "hospital", "medical_service", "primary_care_or_general_clinic",
+    "emergency_or_urgent_care_facility", "specialized_health_care", "urgent_care_clinic",
+}
+CLINIC = (
+    r"medical (?:cent|practice|clinic|rooms|care)|medical$|\bdoctors?\b|health cent|family (?:health|doctor|practice|medic)|surgery$"
+    r"|general practice|\bgps?\b|hauora|urgent care|accident (?:&|and) medical|white ?cross|primary care|health first|\btend\b"
+)
+# Clinics of other kinds, and words that show it is not a clinic at all.
+NOT_CLINIC = (
+    r"\bdent|\bear\b|allied|physio|osteo|chiro|\bpet|\bvet|animal|\bskin (?:doctor|cancer|clinic)|cosmetic|aesthet|laser|\beye|imaging|radiolog|x-?ray|specialist"
+    r"|sports|surgical supp|plastic|general surgery|neck surgery|podiat|foot|acupunct|chinese|herbal|natur|massage|integrative|occupation|workplace"
+    r"|suppl|equipment|recruit|training|university|\bUC\b|council|association|college of|trust board|foundation|research|laborator|aviation|flying"
+    r"|\bvein|jewel|birth|maternity|women|\bmen'?s|mental|counsel|rehab|hospice|aged|elderly|rest home|spinal|cardiac|pharm|assessment|orthotic|contact us"
+)
+SAME_CLINIC = 0.0015  # degrees, about 150 m
+
+# Hospitals with an emergency department, checked by hand in December 2026. Names as in LINZ's list.
+EMERGENCY = {
+    "Kaitaia Hospital", "Whangarei Hospital", "North Shore Hospital", "Waitakere Hospital", "Auckland City Hospital", "Middlemore Hospital",
+    "Thames Hospital", "Waikato Hospital", "Tokoroa Hospital", "Te Kuiti Hospital", "Taumarunui Hospital", "Tauranga Hospital", "Whakatane Hospital",
+    "Rotorua Hospital", "Taupo Hospital", "Gisborne Hospital", "Hawke's Bay Hospital", "Taranaki Base Hospital", "Hawera Hospital",
+    "Whanganui Hospital", "Palmerston North Hospital", "Wairarapa Hospital", "Hutt Hospital", "Wellington Hospital", "Nelson Hospital",
+    "Wairau Hospital", "Te Nīkau Grey Hospital", "Christchurch Hospital", "Timaru Hospital", "Ōamaru Hospital", "Dunedin Hospital",
+    "Lakes District Hospital", "Gore Hospital", "Southland Hospital",
+}
 
 # Stations with regular commuter or regional trains. The source also lists
 # heritage, miniature and cable car stops, which the names below leave out.
@@ -111,17 +139,37 @@ def find_schools():
     return sorted(schools)
 
 
-def find_stores():
-    d = read("places")
-    d = d[d.basic_category.isin(STORE_KINDS) & (d.confidence > 0.6)]
+def find_hospitals():
+    rows = json.loads((SOURCE / "facilities.json").read_text())
+    found = {row["attributes"]["name"]: row["centroid"] for row in rows if row["attributes"]["name"] in EMERGENCY}
+    if missing := EMERGENCY - found.keys():
+        raise ValueError(f"not in LINZ's list, perhaps renamed: {missing}")
+    return sorted([name, *whole([c["x"], c["y"]])] for name, c in found.items())
+
+
+def spread_out(places, apart):
+    """Leaves out a place that is close to a surer one, usually the same one listed twice."""
+    kept = []
+    for place in places.sort_values("confidence", ascending=False).itertuples():
+        if all(place.shape.distance(other.shape) > apart for other in kept):
+            kept.append(place)
+    return kept
+
+
+def find_clinics(places):
+    d = places[places.basic_category.isin(CLINIC_KINDS) & (places.confidence > 0.5)]
+    d = d[d.name.str.contains(CLINIC, case=False) & ~d.name.str.contains(NOT_CLINIC, case=False)]
+    return sorted([c.name, *whole([c.shape.x, c.shape.y])] for c in spread_out(d, SAME_CLINIC))
+
+
+def find_stores(places):
+    d = places[places.confidence > 0.6]
+    d = d[d.basic_category.isin(STORE_KINDS)]
     stores = []
     for chain, (pattern, groceries) in CHAINS.items():
         found = d[d.name.str.match(pattern, case=False) & ~d.name.str.contains("fuel|distribution|support office", case=False)]
-        kept = []
-        for shape in found.sort_values("confidence", ascending=False)["shape"]:
-            if all(shape.distance(other) > SAME_STORE for other in kept):
-                kept.append(shape)
-        stores += [[chain, int(groceries), *whole([s.x, s.y])] for s in kept]
+        kept = spread_out(found, SAME_STORE)
+        stores += [[chain, int(groceries), *whole([s.shape.x, s.shape.y])] for s in kept]
         print(f"  {chain}: {len(kept)}")
     return stores
 
@@ -178,6 +226,10 @@ if __name__ == "__main__":
     build_addresses()
     transit = read("transit")
     tiles = build_tiles(transit)
-    places = {"release": RELEASE[:10], "tiles": tiles, "schools": find_schools(), "stores": find_stores(), "stations": find_stations(transit)}
-    write(OUT / "places.json", places)
-    print({name: len(places[name]) for name in ("schools", "stores", "stations")})
+    places = read("places")
+    found = {
+        "schools": find_schools(), "stores": find_stores(places), "stations": find_stations(transit),
+        "clinics": find_clinics(places), "hospitals": find_hospitals(),
+    }
+    write(OUT / "places.json", {"release": RELEASE[:10], "tiles": tiles, **found})
+    print({name: len(rows) for name, rows in found.items()})
