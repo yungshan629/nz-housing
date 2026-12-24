@@ -19,6 +19,9 @@ export function parseDocument(text) {
   return { title: title.trim(), pages, labels };
 }
 
-/** `set` is "tune" (used while writing the instructions) or "test" (used only to measure). */
+/**
+ * `set` is "tune" (used while writing the instructions), "test" (the first measurement, which led to known.js and to
+ * reading broken answers) or "final" (written after the first measurement and used only once everything was fixed).
+ */
 export const documents = set => readdirSync(new URL(`${set}/`, folder)).filter(name => name.endsWith('.txt')).sort()
   .map(name => ({ name: name.replace('.txt', ''), set, ...parseDocument(readFileSync(new URL(`${set}/${name}`, folder), 'utf8')) }));

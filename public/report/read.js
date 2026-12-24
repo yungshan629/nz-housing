@@ -2,6 +2,8 @@
  * Reads a building report or LIM with a language model and keeps only findings that can be traced to the document.
  * No page or Worker code here: the private area, the evaluation and the tests share it.
  */
+import { knownRisks } from './known.js';
+
 export const CATEGORIES = {
   weathertight: 'cladding, plaster, flashings, parapets, windows and anything else that lets water in from outside',
   moisture: 'raised moisture readings, damp, stains, mould, poor ventilation',
@@ -65,14 +67,20 @@ export const messages = part => [
   { role: 'user', content: part.map(({ page, text }) => `[page ${page}]\n${text}`).join('\n\n') },
 ];
 
-/** The findings in a model's answer, or null if it holds no usable JSON. */
+/**
+ * The findings in a model's answer, or null if it holds none that can be read.
+ * Models sometimes break the JSON of one entry, so the entries are then read one by one; `broken` says that some were lost.
+ */
 export function parse(answer) {
   const text = String(answer ?? '');
   try {
     const { findings } = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
-    return Array.isArray(findings) ? findings : null;
+    return Array.isArray(findings) ? { findings, broken: false } : null;
   } catch {
-    return null;
+    const findings = [...text.matchAll(/\{[^{}]*\}/g)].flatMap(([entry]) => {
+      try { return [JSON.parse(entry)]; } catch { return []; }
+    });
+    return findings.length ? { findings, broken: true } : null;
   }
 }
 
@@ -120,11 +128,20 @@ export function verify(findings, pages) {
   return { kept, dropped };
 }
 
-/** Reads a whole document. `ask` sends messages to a model and returns its answer. */
+/** Findings from the model's answers, checked, plus the known building types that the model passed over. */
+export function assemble(answers, pages) {
+  const { kept, dropped } = verify(answers.flatMap(answer => answer?.findings ?? []), pages);
+  return { kept: [...kept, ...knownRisks(pages, kept)], dropped };
+}
+
+/** Reads a whole document. `ask` sends messages to a model and returns its answer. A bad answer is asked for once more. */
 export async function readReport(pages, ask) {
+  const unread = [];
   const answers = await Promise.all(parts(pages).map(async part => {
-    const findings = parse(await ask(messages(part)));
-    return { findings: findings ?? [], unread: findings ? [] : part.map(({ page }) => page) };
+    const first = parse(await ask(messages(part)));
+    const best = first && !first.broken ? first : parse(await ask(messages(part))) ?? first;
+    if (!best || best.broken) unread.push(...part.map(({ page }) => page));
+    return best;
   }));
-  return { ...verify(answers.flatMap(answer => answer.findings), pages), unread: answers.flatMap(answer => answer.unread) };
+  return { ...assemble(answers, pages), unread: unread.sort((a, b) => a - b) };
 }

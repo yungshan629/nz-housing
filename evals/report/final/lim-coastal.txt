@@ -1,0 +1,33 @@
+Land information memorandum, coastal property
+=== 1
+FICTIONAL DOCUMENT. This property and this council do not exist.
+LIM 2026/7731, Exampleton Coast Council. 2 Mythical Esplanade. Valuation reference 00000-00000.
+Rates: total for the year $5,018.77. [[consent:medium|An amount of $2,509.30 is overdue at the date of this report.]]
+Zone: Coastal Settlement. The council recommends that you obtain legal advice about anything in this report that you do not understand.
+=== 2
+Hazard information
+Coastal erosion: [[hazard:high|the seaward 12 m of the site, including part of the house, falls inside the area that may be lost to erosion by 2080.]]
+Coastal inundation: [[hazard:high|the land may be covered by sea water in a storm with a 1 percent chance of happening in any year.]]
+River flooding: no information held.
+Land instability: a 2009 report by the council's engineers found the site to be stable.
+Fault lines: none mapped within 10 km.
+Seawall: [[consent:medium|the resource consent for the seawall in front of the property expires in 2029, and renewal is not assured.]]
+=== 3
+Building information
+1956: building permit, bach.
+1989: building permit, additions.
+2007: building consent, garage, code compliance certificate issued 2007.
+2018: [[consent:high|the council wrote to the owner about an upper storey that does not appear on any approved plan. No reply is on file.]]
+2021: building consent, solid fuel heater, code compliance certificate issued 2021.
+Swimming pool: last inspected 2025, passed.
+Asbestos: [[asbestos:medium|the council holds a 2016 laboratory result that confirms asbestos in the soffit linings.]]
+=== 4
+Services and other matters
+Water supply: roof water tank. The council does not test private supplies.
+Wastewater: [[plumbing:high|the septic tank failed its last inspection in 2024, and the discharge to the beach reserve has to stop.]]
+Stormwater: to an approved soak hole, no complaints recorded.
+Archaeology: [[consent:medium|a recorded shell midden lies on the site, and any digging needs an archaeological authority first.]]
+Access: the vehicle crossing is formed and meets the council's standard.
+Licences: none held for this address.
+Neighbouring consents: [[consent:low|a two-storey dwelling has been approved next door at number 4.]]
+This report was prepared from records held on the date of issue.
