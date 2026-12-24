@@ -41,7 +41,7 @@ ${list(CATEGORIES)}
 severity, one of:
 ${list(SEVERITIES)}
 
-"en" says in one short plain sentence what it means for the buyer. "zh" says the same in Traditional Chinese as used in Taiwan. Do not add facts, costs or causes that the document does not give.
+"en" says in one short plain sentence what it means for the buyer. "zh" says the same in Traditional Chinese as used in Taiwan, with no English words left in it. Use 外牆 for cladding, 露台 for deck, 建築許可 for building consent, 完工證明 for code compliance certificate, 社區管委會 for body corporate and 蛀蟲 for borer. Do not add facts, costs or causes that the document does not give.
 
 Answer with JSON only: {"findings":[{"page":1,"quote":"","category":"","severity":"","en":"","zh":""}]}`;
 
