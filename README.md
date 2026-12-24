@@ -56,6 +56,8 @@ The outlines on the market and rent maps change only when the boundaries do. To 
 
 Other raw files go to `data/raw/`, which is not committed.
 
+The Ministry of Education's site blocks automated downloads as well. Before `pipeline.homes.build`, save the [school enrolment zones](https://www.educationcounts.govt.nz/data-services/school-enrolment-zones) into `data/raw/homes/` by hand as `Enrolmentschememaster.zip`, and update their date in the notes of both home finder pages.
+
 The home finder's places come from one Overture Maps release, named in `pipeline/homes/download.py`. Its scores also use the market, crime and flood files.
 
 ## Run the site locally
@@ -113,7 +115,8 @@ Find a home:
 - The score covers location only, not the house, its title or its price. Factors without data are left out of the average and shown as missing.
 - Crime is the average rank of four reported crime rates among small areas. Price growth is the rank of the past ten years' index change, which is not a forecast.
 - Clinics are picked by name from Overture's places, which miss some practices. Whether a practice takes new patients is not known. Emergency departments are a hand-checked list in `pipeline/homes/build.py`.
-- Schools, transport, parks, stores and medical care use straight-line distance. School zones and how often buses and trains run are not included.
+- Schools, transport, parks, stores and medical care use straight-line distance. How often buses and trains run is not included.
+- Schools count only if the home is in their zone or they have none. Zone outlines are approximate, and the school's written description decides; homes within 50 m of an edge are told so. The list does not tell private, religious or single-sex schools apart, and eight schools with a zone are too new for it, so they are named without a distance.
 - Mapped flooding within 30 m is a warning, not part of the score, and exists for 11 councils only.
 - The site never reads listing sites. It only links to their searches.
 
@@ -134,6 +137,7 @@ Afford and buy:
 - Flood layers, CC BY 4.0, simplified by us: Auckland Council, the Christchurch, Tauranga, Palmerston North and Nelson city councils, and the Queenstown Lakes, New Plymouth, Gisborne, Marlborough, Taupō and Waipā district councils.
 - [Stats NZ](https://www.stats.govt.nz): Area Unit 2017, Local Board 2026 and clipped Territorial Authority 2023 boundaries, 250 m population grid, employee counts 2025.
 - [LINZ](https://www.linz.govt.nz): NZ Facilities (schools and hospitals) and, through [Overture Maps](https://docs.overturemaps.org/attribution/) and OpenAddresses, NZ Addresses, CC BY 4.0.
+- [School enrolment zones](https://www.educationcounts.govt.nz/data-services/school-enrolment-zones), Ministry of Education, Education Counts, CC BY 4.0, version of 26 November 2026, simplified by us.
 - Parks, bus stops and stations: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, Overture Maps Foundation, ODbL. The files in `public/homes/data/near/` and the stations in `places.json` are under the same licence.
 - Stores and clinics: Overture Maps Foundation places, CDLA Permissive 2.0, CC0 and Apache 2.0.
 

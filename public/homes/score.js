@@ -13,6 +13,7 @@ export const DEFAULT_WEIGHTS = { crime: 5, growth: 3, schools: 3, transport: 3, 
 const CRIMES = ['burglary', 'car', 'from_car', 'assault'];
 const GROWTH_YEARS = 10;
 const NEAR_FLOOD = 30; // metres: the outlines are simplified
+const ZONE_EDGE = 50; // metres: closer to a school zone's edge, the outline cannot settle it. Keep below ZONE_MARGIN in build.py
 
 /** Full marks up to the first distance in metres, none from the second. */
 const RANGES = {
@@ -51,8 +52,8 @@ function distance(a, b) {
   return Math.hypot((a.lon - b.lon) * Math.cos((a.lat * Math.PI) / 180), a.lat - b.lat) * METRES;
 }
 
-/** Metres from a point to an outline of rings, 0 inside it. Each ring is a list of [lon, lat]. */
-export function distanceToOutline(point, rings) {
+/** Whether a point is inside an outline of rings, and how many metres its edge is away. Each ring is a list of [lon, lat]. */
+function placeInOutline(point, rings) {
   const squeeze = Math.cos((point.lat * Math.PI) / 180);
   let inside = false, nearest = Infinity;
   for (const ring of rings) {
@@ -65,7 +66,13 @@ export function distanceToOutline(point, rings) {
       nearest = Math.min(nearest, Math.hypot(x1 + along * dx, y1 + along * dy));
     }
   }
-  return inside ? 0 : nearest * METRES;
+  return { inside, edge: nearest * METRES };
+}
+
+/** Metres from a point to an outline, 0 inside it. */
+export function distanceToOutline(point, rings) {
+  const { inside, edge } = placeInOutline(point, rings);
+  return inside ? 0 : edge;
 }
 
 const pairs = flat => Array.from({ length: flat.length / 2 }, (_, i) => [flat[2 * i] / SCALE, flat[2 * i + 1] / SCALE]);
@@ -195,13 +202,35 @@ export function createScorer(load) {
     return { parks: found.flatMap(tile => tile.parks), stops: found.flatMap(tile => pairs(tile.stops)) };
   }
 
+  /**
+   * The nearest primary and secondary school a home can go to: one whose zone it is in, or one without a zone.
+   * `inZone` lists every zone the home is in, `edge` those whose edge is too close to call.
+   */
+  async function findSchools(point) {
+    const { schools, zoneTiles } = await get('homes/data/places.json');
+    const tile = `${Math.floor(point.lon * TILES)}_${Math.floor(point.lat * TILES)}`;
+    const zones = zoneTiles.includes(tile) ? await get(`homes/data/zones/${tile}.json`) : [];
+    const inZone = [], edge = new Set();
+    for (const [name, levels, x, y, rings] of zones) {
+      const { inside, edge: metres } = placeInOutline(point, rings.map(pairs));
+      if (inside) inZone.push([name, levels, x, y]);
+      if (metres < ZONE_EDGE) edge.add(name);
+    }
+    const nearest = level => {
+      const find = list => nearestOf(point, list.filter(s => s[1].includes(level)), ([name, , x, y]) => at(name, x, y));
+      const zoned = find(inZone), open = find(schools.filter(s => !s[4])), any = find(schools);
+      const best = zoned && !(open.metres < zoned.metres) ? { ...zoned, zoned: true } : { ...open, zoned: false };
+      return { ...best, closer: any.metres < best.metres ? any : null }; // a closer school whose zone leaves this home out
+    };
+    return { primary: nearest('p'), secondary: nearest('s'), inZone: [...new Set(inZone.map(([name]) => name))], edge: [...edge] };
+  }
+
   /** Everything known about a home. A factor is null when there is nothing to go on. */
   async function assess(home) {
-    const [places, near, location] = await Promise.all([get('homes/data/places.json'), nearby(home), locate(home)]);
+    const [places, near, location, schools] = await Promise.all([get('homes/data/places.json'), nearby(home), locate(home), findSchools(home)]);
     if (!location) return null;
-    const school = level => nearestOf(home, places.schools.filter(s => s[1].includes(level)), ([name, , x, y]) => at(name, x, y));
     const store = groceries => nearestOf(home, places.stores.filter(s => s[1] === groceries), ([name, , x, y]) => at(name, x, y));
-    const primary = school('p'), secondary = school('s'), groceries = store(1), bigStore = store(0);
+    const groceries = store(1), bigStore = store(0);
     const [station, clinic, hospital] = [places.stations, places.clinics, places.hospitals].map(list => nearestOf(home, list, place => at(...place)));
     const stop = nearestOf(home, near.stops, ([lon, lat]) => ({ lon, lat }));
     let park = null;
@@ -216,7 +245,7 @@ export function createScorer(load) {
       factors: {
         crime: await scoreCrime(location),
         growth: await scoreGrowth(location),
-        schools: { score: mean([closeness(primary.metres, RANGES.primary), closeness(secondary.metres, RANGES.secondary)]), primary, secondary },
+        schools: { score: mean(['primary', 'secondary'].map(level => closeness(schools[level].metres, RANGES[level]))), ...schools },
         transport: { score: Math.max(byTrain, byBus), station: station.metres < 10_000 ? station : null, stop },
         parks: { score: park ? closeness(park.metres, RANGES.park) : 0, park },
         stores: { score: mean([closeness(groceries.metres, RANGES.groceries), closeness(bigStore.metres, RANGES.bigStore)]), groceries, bigStore },

@@ -13,7 +13,12 @@ export const REASONS = {
         + (f.commercial ? ' Mostly shops or offices, so the rates look high for the few people living there.' : '');
     },
     growth: f => `House prices in ${f.area} changed by ${signed(f.change)} over the past ${f.years} years; New Zealand ${signed(f.country)}. This is history, not a forecast.`,
-    schools: f => `Primary: ${f.primary.name}, ${far(f.primary.metres)}. Secondary: ${f.secondary.name}, ${far(f.secondary.metres)}. Zones are not checked.`,
+    schools(f) {
+      const school = s => `${s.name}, ${far(s.metres)} (${s.zoned ? 'in zone' : 'no zone, may have its own entry conditions'})${s.closer ? `; ${s.closer.name} is closer, ${far(s.closer.metres)}, but this address is outside its zone` : ''}`;
+      return `Primary: ${school(f.primary)}. Secondary: ${school(f.secondary)}. `
+        + (f.inZone.length ? `In the zones of: ${f.inZone.join(', ')}.` : 'Not in any school zone.')
+        + (f.edge.length ? ` Within 50 m of a zone edge, so ask the school: ${f.edge.join(', ')}.` : '');
+    },
     transport: f => [f.station && `${f.station.name} train station, ${far(f.station.metres)}.`, f.stop ? `Nearest bus stop, ${far(f.stop.metres)}.` : 'No bus stop found nearby.'].filter(Boolean).join(' '),
     parks: f => (f.park ? `${f.park.name || 'An unnamed park'}, ${f.park.hectares} ha, ${f.park.metres ? far(f.park.metres) : 'right there'}.` : 'No park found nearby.'),
     stores: f => `Supermarket: ${f.groceries.name}, ${far(f.groceries.metres)}. Big store: ${f.bigStore.name}, ${far(f.bigStore.metres)}.`,
@@ -30,7 +35,12 @@ export const REASONS = {
         + (f.commercial ? '這裡以商店或辦公室為主，住的人少，數字會偏高。' : '');
     },
     growth: f => `${f.area} 過去 ${f.years} 年房價變化 ${signed(f.change)}，全國 ${signed(f.country)}。這是過去的紀錄，不是預測。`,
-    schools: f => `小學：${f.primary.name}，${far(f.primary.metres)}。中學：${f.secondary.name}，${far(f.secondary.metres)}。沒有檢查學區。`,
+    schools(f) {
+      const school = s => `${s.name}，${far(s.metres)}（${s.zoned ? '在學區內' : '沒有劃學區，可能另有入學條件'}）${s.closer ? `；${s.closer.name} 更近，${far(s.closer.metres)}，但這裡不在它的學區` : ''}`;
+      return `小學：${school(f.primary)}。中學：${school(f.secondary)}。`
+        + (f.inZone.length ? `所在學區：${f.inZone.join('、')}。` : '不在任何學區內。')
+        + (f.edge.length ? `離學區邊界不到 50 公尺，請向學校確認：${f.edge.join('、')}。` : '');
+    },
     transport: f => [f.station && `${f.station.name} 火車站，${far(f.station.metres)}。`, f.stop ? `最近的公車站牌 ${far(f.stop.metres)}。` : '附近沒有找到公車站牌。'].filter(Boolean).join(''),
     parks: f => (f.park ? `${f.park.name || '沒有名稱的公園'}，${f.park.hectares} 公頃，${f.park.metres ? far(f.park.metres) : '就在旁邊'}。` : '附近沒有找到公園。'),
     stores: f => `超市：${f.groceries.name}，${far(f.groceries.metres)}。大型商店：${f.bigStore.name}，${far(f.bigStore.metres)}。`,

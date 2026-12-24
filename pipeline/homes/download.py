@@ -47,7 +47,7 @@ def download_schools():
     rows, page = [], 1000
     while True:
         query = urlencode({
-            "where": "1=1", "outFields": "name,use_type", "returnGeometry": "false", "returnCentroid": "true",
+            "where": "1=1", "outFields": "name,use_,use_type,source_facility_id", "returnGeometry": "false", "returnCentroid": "true",
             "outSR": 4326, "orderByFields": "OBJECTID", "resultOffset": len(rows), "resultRecordCount": page, "f": "json",
         })
         with urlopen(f"{SCHOOLS}?{query}") as response:

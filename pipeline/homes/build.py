@@ -4,6 +4,7 @@
   browser finds an address without sending it to anyone.
 - places.json: schools, large stores, train stations, clinics and hospitals for the whole country.
 - near/<tile>.json: parks and bus stops in one tenth of a degree.
+- zones/<tile>.json: school zones that reach into the same tile.
 Coordinates are whole numbers: degrees times 100,000, about a metre.
 """
 import json
@@ -13,7 +14,9 @@ from collections import defaultdict
 
 import numpy as np
 import pyarrow.parquet as pq
+import pyogrio
 import shapely
+from pyproj import Transformer
 
 from pipeline.config import PUBLIC, RAW
 from pipeline.homes.download import RELEASE
@@ -27,6 +30,11 @@ TILES = 10  # per degree; the same number is in public/homes/score.js
 
 PRIMARY = {"Full Primary", "Contributing", "Composite", "Composite (Year 1-10)"}
 SECONDARY = {"Secondary (Year 7-15)", "Secondary (Year 9-15)", "Secondary (Year 7-10)", "Secondary (Year 11-15)", "Composite"}
+
+ZONES = "Enrolmentschememaster.zip"  # downloaded by hand, see the README
+# A tile's zones are cut a little outside it (about 90 m), so that the cut is never taken for a zone's edge.
+# score.js warns about edges within 50 m.
+ZONE_MARGIN = 0.001
 
 # Name patterns for each chain, and whether it is mainly a supermarket.
 CHAINS = {
@@ -129,14 +137,57 @@ def build_addresses():
     print(f"addresses: {len(d)} in {len(files)} files")
 
 
-def find_schools():
-    schools = []
+def read_schools():
+    """Every school in LINZ's list, by its Ministry of Education number."""
+    schools = {}
     for row in json.loads((SOURCE / "facilities.json").read_text()):
         a, centre = row["attributes"], row["centroid"]
         levels = ("p" if a["use_type"] in PRIMARY else "") + ("s" if a["use_type"] in SECONDARY else "")
-        if levels:
-            schools.append([a["name"], levels, *whole([centre["x"], centre["y"]])])
-    return sorted(schools)
+        if a["use_"] != "Hospital":  # newer schools have no use
+            schools[a["source_facility_id"]] = [a["name"], levels, *whole([centre["x"], centre["y"]])]
+    return schools
+
+
+def zone_levels(zone, levels):
+    """The levels a zone covers: some schools have one for each group of years, named like "(Year 7-8)" or "Y9-13"."""
+    if years := re.search(r"\by(?:ea)?r?s? ?(\d+) ?[-&] ?(\d+)", zone, re.IGNORECASE):
+        first, last = int(years[1]), int(years[2])
+        return ("p" if first <= 6 else "") + ("s" if last >= 9 else "")
+    if part := re.search(r"(primary|secondary) zone", zone, re.IGNORECASE):
+        return part[1][0].lower()
+    return levels
+
+
+def polygon_rings(shape):
+    return [
+        whole(shapely.get_coordinates(ring)[:-1].ravel())
+        for polygon in shapely.get_parts(shape) if polygon.geom_type == "Polygon"
+        for ring in shapely.get_rings(polygon)
+    ]
+
+
+def build_zones(schools):
+    """Writes the zones by tile. Returns the tiles and the numbers of the schools that have a zone."""
+    _, _, shapes, (numbers, names) = pyogrio.raw.read(SOURCE / ZONES, columns=["SchoolID", "PolyName"])
+    to_degrees = Transformer.from_crs(2193, 4326, always_xy=True)
+    tiles = defaultdict(list)
+    for number, zone, shape in zip(numbers.astype(str), names, shapely.from_wkb(shapes)):
+        # Schools too new for LINZ's list have no position, and are only named.
+        name, levels, x, y = schools.get(number, [zone, "", None, None])
+        shape = shapely.transform(shape, lambda c: np.column_stack(to_degrees.transform(c[:, 0], c[:, 1])))
+        shape = shapely.make_valid(shapely.simplify(shapely.make_valid(shape), 0.00003))
+        west, south, east, north = shape.bounds
+        for column in range(tile(west), tile(east) + 1):
+            for row in range(tile(south), tile(north) + 1):
+                box = shapely.box(column / TILES, row / TILES, (column + 1) / TILES, (row + 1) / TILES)
+                if shape.intersects(box):
+                    rings = polygon_rings(shape.intersection(box.buffer(ZONE_MARGIN, join_style="mitre")))
+                    tiles[f"{column}_{row}"].append([name, zone_levels(zone, levels), x, y, rings])
+    shutil.rmtree(OUT / "zones", ignore_errors=True)
+    for key, zones in tiles.items():
+        write(OUT / "zones" / f"{key}.json", zones)
+    print(f"zones: {len(names)} in {len(tiles)} files")
+    return sorted(tiles), set(numbers.astype(str))
 
 
 def find_hospitals():
@@ -208,12 +259,7 @@ def build_tiles(transit):
         for column in range(tile(west), tile(east) + 1):
             for row in range(tile(south), tile(north) + 1):
                 part = shape.intersection(shapely.box(column / TILES, row / TILES, (column + 1) / TILES, (row + 1) / TILES))
-                rings = [
-                    whole(shapely.get_coordinates(ring)[:-1].ravel())
-                    for polygon in shapely.get_parts(part) if polygon.geom_type == "Polygon"
-                    for ring in shapely.get_rings(polygon)
-                ]
-                if rings:
+                if rings := polygon_rings(part):
                     tiles[column, row]["parks"].append([name, round(area / 10_000, 1), rings])
     shutil.rmtree(OUT / "near", ignore_errors=True)
     for (column, row), content in tiles.items():
@@ -227,9 +273,12 @@ if __name__ == "__main__":
     transit = read("transit")
     tiles = build_tiles(transit)
     places = read("places")
+    schools = read_schools()
+    zone_tiles, zoned = build_zones(schools)
     found = {
-        "schools": find_schools(), "stores": find_stores(places), "stations": find_stations(transit),
+        # The last value is 1 for a school that has a zone, so that only homes in it count.
+        "schools": sorted([*school, int(number in zoned)] for number, school in schools.items() if school[1]), "stores": find_stores(places), "stations": find_stations(transit),
         "clinics": find_clinics(places), "hospitals": find_hospitals(),
     }
-    write(OUT / "places.json", {"release": RELEASE[:10], "tiles": tiles, **found})
+    write(OUT / "places.json", {"release": RELEASE[:10], "tiles": tiles, "zoneTiles": zone_tiles, **found})
     print({name: len(rows) for name, rows in found.items()})
