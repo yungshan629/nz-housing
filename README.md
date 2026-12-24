@@ -75,7 +75,9 @@ npm test
 
 A scheduled run every 15 minutes checks the source that is due, each about every six hours (`worker/news.js`). One source a run stays within the free plan's processor time. Everything is kept in one KV entry, which `/news/items.json` serves.
 
-- Official releases and podcast notes go to gpt-oss-120b on Workers AI. Its summary is used only if every figure in it is in the original. After three failures the page shows the title and link alone.
+- Official releases and podcast notes go to gpt-oss-120b on Workers AI. A summary is used only if every figure in it is in the original, no forecast figure is presented as fact, and the Chinese has no wording foreign to Taiwan. The model then reads the summary against the text once more. Problems go back to the model for one rewrite, and after two failed runs the page shows the title and link alone.
+- The forecast rule exists because the first version turned "lifting its terminal OCR track to 3.5%" into a rise in the rate to 3.5%. In a small trial in December 2026 (3 wrong summaries, 2 right ones) the second reading caught a reversed direction but missed that error and a forecast credited to the wrong bank, so it is a weak check.
+- Raise `VERSION` in `worker/news.js` to have every summary written again.
 - Media headlines are stored unchanged for 14 days, with the outlet's name and a link. Media text is never fetched, and nothing from the media goes to the model.
 - Beehive article pages often refuse programs. The summary then uses the short description in the feed, and nothing tries to get around the refusal.
 
