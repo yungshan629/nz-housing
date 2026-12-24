@@ -67,33 +67,31 @@ function setUp(pages, answer, errors = []) {
   globalThis.fetch = async url => (url in pages ? new Response(pages[url]) : new Response('', { status: 403 }));
   return env;
 }
-const HOUSING = SOURCES['beehive-housing'].url;
+const RELEASES = SOURCES.rbnz.url;
 const show = async env => (await newsResponse(env)).json();
 
-test('a run stores new releases once, and leaves out speeches and old ones', async () => {
+test('a run stores new releases once, and leaves out old and unrelated ones', async () => {
   const env = setUp({
-    [HOUSING]: feed(['New', 'https://example.com/release/new', 'Tue, 01 Dec 2026 08:00:00 +1300'], ['Talk', 'https://example.com/speech/talk', 'Tue, 01 Dec 2026 08:00:00 +1300'],
-      ['Old', 'https://example.com/release/old', 'Tue, 02 Dec 2025 08:00:00 +1300']),
+    [RELEASES]: feed(['Housing', 'https://example.com/release/new', 'Tue, 01 Dec 2026 08:00:00 +1300'], ['Talk', 'https://example.com/release/talk', 'Tue, 01 Dec 2026 08:00:00 +1300'],
+      ['Old housing', 'https://example.com/release/old', 'Tue, 02 Dec 2025 08:00:00 +1300']),
     'https://example.com/release/new': '<main>There are 104 homes.</main>',
   }, good);
-  await update(env, NOW);
+  for (let i = 0; i < 4; i++) await update(env, NOW + i);
   const { items, checked, failing } = await show(env);
-  assert.deepEqual(items.map(item => [item.title, item.topic, item.zh]), [['New', 'supply', '共有 104 戶。']]);
-  assert.equal(checked, new Date(NOW).toISOString());
-  assert.deepEqual(failing, []);
+  assert.deepEqual(items.map(item => [item.title, item.topic, item.zh]), [['Housing', 'supply', '共有 104 戶。']]);
+  assert.equal(checked, new Date(NOW + 2).toISOString());
+  assert.equal(failing.includes('rbnz'), false);
   for (let i = 1; i < 20; i++) await update(env, NOW + i * 36e5);
   assert.equal(env.AI.calls, 1);
 });
 
-test('headlines are kept as published, without the model, and only from chosen outlets', async () => {
-  const story = (title, domain) => ({ title, domain, url: `https://${domain}/${title.length}`, seendate: '20261218T010000Z' });
+test('headlines are kept as published, without the model, and for two weeks', async () => {
   const env = setUp({
     [SOURCES.herald.url]: feed(['House &amp; land', 'https://www.nzherald.co.nz/a', 'Fri, 18 Dec 2026 08:00:00 +0000'], ['Older', 'https://www.nzherald.co.nz/b', 'Tue, 01 Dec 2026 08:00:00 +0000']),
-    [SOURCES.gdelt.url]: JSON.stringify({ articles: [story('Rents fall', 'www.rnz.co.nz'), story('Rents rise', 'thespinoff.co.nz'), story('Rugby', 'www.rnz.co.nz'), story('House & land', 'www.stuff.co.nz')] }),
   }, good);
   for (let i = 0; i < 20; i++) await update(env, NOW + i * 9e5);
   const { items } = await show(env);
-  assert.deepEqual(items.map(item => [item.title, item.outlet]).sort(), [['House & land', 'NZ Herald'], ['Rents fall', 'RNZ']]);
+  assert.deepEqual(items.map(item => [item.title, item.outlet]).sort(), [['House & land', 'NZ Herald']]);
   assert.equal(env.AI.calls, 0);
   for (let i = 0; i < 20; i++) await update(env, NOW + 15 * 864e5 + i * 9e5);
   assert.deepEqual((await show(env)).items, []);
@@ -107,41 +105,52 @@ test('only the start of a long podcast feed is read', async () => {
   const refuse = globalThis.fetch;
   globalThis.fetch = async url => (url === SOURCES.cotality.url
     ? new Response(new ReadableStream({ pull(c) { if (sent < chunks.length) c.enqueue(new TextEncoder().encode(chunks[sent++])); else c.close(); } })) : refuse(url));
-  for (let i = 0; i < 7; i++) await update(env, NOW + i * 9e5);
+  for (let i = 0; i < 5; i++) await update(env, NOW + i * 9e5);
   assert.ok(sent < 20, `${sent} parts read`);
   const { items } = await show(env);
   assert.equal(items.length, 3);
   assert.equal(items.find(item => item.title === 'Episode 0').link, 'https://www.buzzsprout.com/839155/episodes/0');
 });
 
+test('the ministry is read from its site map, with titles from the pages', async () => {
+  const env = setUp({
+    [SOURCES.hud.url]: '<urlset><url><loc>https://www.hud.govt.nz/news/a</loc><lastmod>2026-12-10T10:00:00+13:00</lastmod></url><url><loc>https://www.hud.govt.nz/news/edited</loc><lastmod>2026-12-11T10:00:00+13:00</lastmod></url><url><loc>https://www.hud.govt.nz/news/gone</loc><lastmod>2026-12-11T10:00:00+13:00</lastmod></url><url><loc>https://www.hud.govt.nz/about</loc><lastmod>2026-12-10T10:00:00+13:00</lastmod></url></urlset>',
+    'https://www.hud.govt.nz/news/a': '<main><h1>Plan released</h1><p>Published 02 Dec 26</p><p>There are 104 homes.</p></main>',
+    'https://www.hud.govt.nz/news/edited': '<main><h1>Old plan</h1><p>Published 02 Dec 24</p><p>There are 104 homes.</p></main>',
+  }, good);
+  for (let i = 0; i < 6; i++) await update(env, NOW + i * 9e5);
+  assert.deepEqual((await show(env)).items.map(item => [item.title, item.source, item.date.slice(0, 10)]), [['Plan released', 'hud', '2026-12-02']]);
+});
+
 test('a source that refuses is reported, and the others go on', async () => {
   const env = setUp({}, good);
   for (let i = 0; i < 7; i++) await update(env, NOW + i * 9e5);
-  assert.deepEqual((await show(env)).failing.sort(), ['GDELT', 'NZ Herald', 'beehive', 'cotality', 'rbnz', 'stats']);
+  assert.deepEqual((await show(env)).failing.sort(), ['NZ Herald', 'cotality', 'hud', 'rbnz', 'stats']);
 });
 
 test('a summary that the second reading rejects is written again', async () => {
-  const env = setUp({ [HOUSING]: feed(['New', 'https://example.com/release/new', 'Tue, 01 Dec 2026 08:00:00 +1300']), 'https://example.com/release/new': '<main>There are 104 homes.</main>' }, good, [['Wrong place.']]);
-  await update(env, NOW);
+  const env = setUp({ [RELEASES]: feed(['Housing', 'https://example.com/release/new', 'Tue, 01 Dec 2026 08:00:00 +1300']), 'https://example.com/release/new': '<main>There are 104 homes.</main>' }, good, [['Wrong place.']]);
+  for (let i = 0; i < 4; i++) await update(env, NOW + i);
   assert.equal((await show(env)).items[0].zh, '共有 104 戶。');
   assert.equal(env.AI.calls, 2);
 });
 
 test('after repeated failures only the title and link are kept', async () => {
-  const env = setUp({ [HOUSING]: feed(['New', 'https://example.com/release/new', 'Tue, 01 Dec 2026 08:00:00 +1300']) }, { ...good, zh: '共有 999 戶。' });
+  const env = setUp({ [RELEASES]: feed(['Housing', 'https://example.com/release/new', 'Tue, 01 Dec 2026 08:00:00 +1300']) }, { ...good, zh: '共有 999 戶。' });
   for (let i = 0; i < 40; i++) await update(env, NOW + i * 36e5);
   const { items } = await show(env);
-  assert.deepEqual(items.map(item => [item.title, item.zh]), [['New', undefined]]);
+  assert.deepEqual(items.map(item => [item.title, item.zh]), [['Housing', undefined]]);
   assert.equal(env.AI.calls, 4);
 });
 
 test('a used-up quota costs no try, and what was done is kept', async () => {
-  const release = n => [`New ${n}`, `https://example.com/release/${n}`, 'Tue, 01 Dec 2026 08:00:00 +1300'];
-  const env = setUp({ [HOUSING]: feed(release(1), release(2)), 'https://example.com/release/1': '104 homes', 'https://example.com/release/2': '104 homes' }, good);
+  const release = n => [`Housing ${n}`, `https://example.com/release/${n}`, 'Tue, 01 Dec 2026 08:00:00 +1300'];
+  const env = setUp({ [RELEASES]: feed(release(1), release(2)), 'https://example.com/release/1': '104 homes', 'https://example.com/release/2': '104 homes' }, good);
   const run = env.AI.run;
   env.AI.run = function limited(...args) { if (this.calls >= 1 && args[1].messages[0].content !== CHECK) throw new Error('quota'); return run.apply(this, args); };
   for (let i = 0; i < 30; i++) await update(env, NOW + i * 36e5);
-  assert.equal((await show(env)).items.length, 1);
+  assert.deepEqual((await show(env)).items.map(item => [item.title, item.pending]), [['Housing 1', undefined], ['Housing 2', true]]);
+  assert.deepEqual((await show(env)).failing.includes('rbnz'), false);
   env.AI.run = run;
   for (let i = 30; i < 45; i++) await update(env, NOW + i * 36e5);
   assert.deepEqual((await show(env)).items.map(item => item.zh), ['共有 104 戶。', '共有 104 戶。']);

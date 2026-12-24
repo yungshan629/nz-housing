@@ -15,7 +15,7 @@ function article(item) {
     el('p', { className: 'muted' }, about),
     el('h2', { lang: translated || language === 'en' ? '' : 'en' }, link),
     ...(translated ? [el('p', { className: 'muted original', lang: 'en' }, item.title)] : []),
-    el('p', summary ? {} : { className: 'muted' }, summary || TEXT.noSummary));
+    el('p', summary ? {} : { className: 'muted' }, summary || (item.pending ? TEXT.pending : TEXT.noSummary)));
 }
 
 function drawHeadlines(count) {

@@ -3,7 +3,7 @@
 New Zealand housing research for home buyers, built on public data.
 
 - **Market snapshot** (home page): charts of house prices, median sale price and sales for New Zealand, 66 cities and districts and Auckland's 21 local boards, with a ranking and a map of yearly changes, plus the Official Cash Rate and average home loan rates.
-- **Housing news**: releases from the Government, Stats NZ and the Reserve Bank and a property podcast, each summarised by an AI in English and Chinese, plus housing headlines from the media with links.
+- **Housing news**: releases from the housing ministry, Stats NZ and the Reserve Bank and a property podcast, each summarised by an AI in English and Chinese, plus housing headlines from the media with links.
 - **Find a home**: visitors add the homes they are considering, and each gets a score out of 100 for its location, with reasons, on a map. They choose how much crime, past price growth, schools, public transport, parks, stores, medical care and views count. What they enter stays in their browser.
 - **Afford and buy**: a calculator for the highest price a visitor's income and deposit support, and for how buying compares with renting over the years. It starts from the chosen area's prices and rents and the latest average loan rate. What visitors enter stays in their browser.
 - **Sold prices**: visitors load a CSV file of home sales and see median prices, sales and price ranges by suburb, on a map and over time. The site collects no sales and shows made-up ones until a file is loaded; the file stays in the visitor's browser.
@@ -77,9 +77,9 @@ A scheduled run every five minutes checks the source that is due, each about eve
 
 - Official releases and podcast notes go to gpt-oss-120b on Workers AI. A summary is used only if every figure in it is in the original, no forecast figure is presented as fact, and the Chinese has no wording foreign to Taiwan. The model then reads the summary against the text once more. Problems go back to the model for one rewrite, and after two failed runs the page shows the title and link alone.
 - The forecast rule exists because the first version turned "lifting its terminal OCR track to 3.5%" into a rise in the rate to 3.5%. In a small trial in December 2026 (3 wrong summaries, 2 right ones) the second reading caught a reversed direction but missed that error and a forecast credited to the wrong bank, so it is a weak check.
+- When the free daily AI allowance is used up, a release is listed with its title and link, and its summary follows later.
 - Raise `VERSION` in `worker/news.js` to have every summary written again.
 - Media headlines are stored unchanged for 14 days, with the outlet's name and a link. Media text is never fetched, and nothing from the media goes to the model.
-- Beehive article pages often refuse programs. The summary then uses the short description in the feed, and nothing tries to get around the refusal.
 
 The suburb list comes from the home finder's address files: `python -m pipeline.suburbs`.
 
@@ -87,12 +87,14 @@ Terms, checked in December 2026. Check them again before adding a source:
 
 | Source | Use here | Why |
 | --- | --- | --- |
-| beehive.govt.nz | Summary | Crown copyright: free to reproduce if accurate and acknowledged |
+| Ministry for Cities, Environment, Regions and Transport (hud.govt.nz) | Summary | CC BY 4.0. It has no feed, so its site map says what is new |
 | Stats NZ | Summary | CC BY 4.0 |
 | Reserve Bank | Summary | Reuse with acknowledgement; automated access allowed with its User-Agent format |
 | The NZ Property Market Podcast | Summary of its published notes | Public podcast feed; own words, with a link |
 | NZ Herald | Headline and link | Its RSS licence allows unchanged headlines with links; no AI use |
-| RNZ, 1News, Stuff, The Post, Newsroom | Headline and link, found through GDELT | GDELT allows any use with a citation; RNZ's own feeds may not be used on other sites |
+| RNZ | Not collected | Its feeds are for personal use and may not be used on other sites |
+| beehive.govt.nz | Not collected | Free to reuse, but its bot check refuses the Worker, and nothing tries to get around that |
+| GDELT news index | Not collected | Free to reuse, but it refused nearly every request |
 | interest.co.nz, OneRoof, The Spinoff | Not collected | Their terms forbid it |
 | Facebook, Reddit, Neighbourly, X | Links only, by suburb (`public/news/locals.js`) | Facebook has no API for groups, Reddit is closing its public API (no new requests since 31 October 2026), and X charges for each post read |
 
@@ -182,6 +184,6 @@ Building reports:
 - [School enrolment zones](https://www.educationcounts.govt.nz/data-services/school-enrolment-zones), Ministry of Education, Education Counts, CC BY 4.0, version of 26 November 2026, simplified by us.
 - Parks, bus stops and stations: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, Overture Maps Foundation, ODbL. The files in `public/homes/data/near/` and the stations in `places.json` are under the same licence.
 - Stores and clinics: Overture Maps Foundation places, CDLA Permissive 2.0, CC0 and Apache 2.0.
-- Housing news: see the table under "The housing news". Headlines from outlets other than NZ Herald come through the [GDELT Project](https://www.gdeltproject.org).
+- Housing news: see the table under "The housing news".
 
 No private house records are kept in this repository.
