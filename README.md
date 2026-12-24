@@ -5,6 +5,7 @@ New Zealand housing research for home buyers, built on public data.
 - **Market snapshot** (home page): charts of house prices, median sale price and sales for New Zealand, 66 cities and districts and Auckland's 21 local boards, with a ranking and a map of yearly changes, plus the Official Cash Rate and average home loan rates.
 - **Find a home**: visitors add the homes they are considering, and each gets a score out of 100 for its location, with reasons, on a map. They choose how much crime, past price growth, schools, public transport, parks, stores, medical care and views count. What they enter stays in their browser.
 - **Afford and buy**: a calculator for the highest price a visitor's income and deposit support, and for how buying compares with renting over the years. It starts from the chosen area's prices and rents and the latest average loan rate. What visitors enter stays in their browser.
+- **Sold prices**: visitors load a CSV file of home sales and see median prices, sales and price ranges by suburb, on a map and over time. The site collects no sales and shows made-up ones until a file is loaded; the file stays in the visitor's browser.
 - **Rents**: average weekly rent for new tenancies in the same areas, and rent by number of bedrooms up to September 2024, when the bedroom records stop being reliable.
 - **Crime by area**: reported crime across New Zealand's 66 cities and districts, Auckland's 21 local boards and 1,871 small areas.
 - **Flood maps**: the flood layers of 11 councils whose licence allows it, with the share of land around homes they cover for each small area, and links to the official maps everywhere else.
@@ -15,7 +16,7 @@ The site is in English and Traditional Chinese. The pages remember the city or d
 ## How it works
 
 - `public/` is the whole website: plain HTML, CSS and JavaScript with no build step.
-- Each language has its own pages (`public/en/`, `public/zh/`). Each page's code, styles and data are shared between languages (`public/market/`, `public/homes/`, `public/buy/`, `public/rent/`, `public/crime/`, `public/flood/`), and text built by scripts lives in its `strings.js`. `public/shared/` holds what every page uses.
+- Each language has its own pages (`public/en/`, `public/zh/`). Each page's code, styles and data are shared between languages (`public/market/`, `public/homes/`, `public/buy/`, `public/sales/`, `public/rent/`, `public/crime/`, `public/flood/`), and text built by scripts lives in its `strings.js`. `public/shared/` holds what every page uses.
 - `public/homes/score.js` does the scoring without any page code, so the browser and the Worker share it. `public/homes/leaflet/` is an unmodified copy of Leaflet 1.9.4, apart from its source map link.
 - `public/buy/calc.js` holds the calculator's formulas. Its `RULES` (tax brackets, ACC levy, debt limit) and the bank test rate in `public/buy/buy.js` need checking every April and when the Reserve Bank or the banks change them.
 - `pipeline/` holds the Python scripts that download the raw data and write the JSON files the pages read.
@@ -120,6 +121,12 @@ Find a home:
 - Schools count only if the home is in their zone or they have none. Zone outlines are approximate, and the school's written description decides; homes within 50 m of an edge are told so. The list does not tell private, religious or single-sex schools apart, and eight schools with a zone are too new for it, so they are named without a distance.
 - Mapped flooding within 30 m is a warning, not part of the score, and exists for 11 councils only.
 - The site never reads listing sites. It only links to their searches.
+
+Sold prices:
+
+- The file needs `address`, `sale_date` and `price`; the page lists the other columns, and `public/sales/template.csv` is an example. Never commit real sales files; `private/` is ignored by git.
+- Positions, and a missing suburb or city, come from the home finder's address files, looked up in the browser.
+- Suburbs with fewer than 10 sales are marked and come last when sorting by price. Quarters with fewer than 5 have no median. Medians are not adjusted for the mix of homes.
 
 Afford and buy:
 

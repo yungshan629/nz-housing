@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sold prices</title>
+<meta name="description" content="Load a file of home sales and see median prices, sales and price ranges by suburb, on a map.">
+<link rel="icon" href="data:,">
+<link rel="alternate" hreflang="en" href="/en/sales/">
+<link rel="alternate" hreflang="zh-Hant" href="/zh/sales/">
+<link rel="stylesheet" href="/homes/leaflet/leaflet.css">
+<link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="/shared/charts.css">
+<link rel="stylesheet" href="/sales/sales.css">
+<script src="/sales/sales.js" type="module"></script>
+</head>
+<body>
+<main>
+<header>
+  <nav class="site-nav">
+    <a href="/en/">Market snapshot</a>
+    <a href="/en/homes/">Find a home</a>
+    <a href="/en/buy/">Afford and buy</a>
+    <a href="/en/sales/" aria-current="page">Sold prices</a>
+    <a href="/en/rent/">Rents</a>
+    <a href="/en/crime/">Crime by area</a>
+    <a href="/en/flood/">Flood maps</a>
+    <a href="/en/report/">Building reports</a>
+    <a href="/zh/sales/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a>
+  </nav>
+  <h1>Sold prices</h1>
+  <p>Load a file of home sales to see the median price, number of sales and price range in each suburb, and every sale on a map.</p>
+  <p class="muted">This site collects no sales. Your file stays in this browser and is not sent anywhere. The background map comes from OpenStreetMap, which can see which part of the map you look at.</p>
+</header>
+
+<p id="error" role="alert" hidden>Something went wrong. Please refresh the page.</p>
+
+<section>
+  <h2>1. Load your sales</h2>
+  <div class="row">
+    <label class="button main">Load a CSV file<input id="import" type="file" accept=".csv,.tsv,.txt,text/csv"></label>
+    <a class="button" href="/sales/template.csv" download>Download an example file</a>
+    <span id="file-tools" class="row" style="margin:0" hidden>
+      <button id="export" type="button" class="button">Save a copy</button>
+      <button id="clear" type="button" class="button">Remove all sales</button>
+    </span>
+  </div>
+  <p id="note" class="muted" role="status"></p>
+  <p id="progress" class="muted"></p>
+  <div id="problems"></div>
+  <details>
+    <summary>File format</summary>
+    <p>A CSV file with the column names in the first row, in any order. Other columns are ignored. Loading another file adds to the sales already here; the same address, date and price counts once.</p>
+    <div class="scroll"><table class="format">
+      <thead><tr><th scope="col">Column</th><th scope="col">Needed</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><td><code>address</code></td><td>✓</td><td>12 Example Street</td></tr>
+        <tr><td><code>sale_date</code></td><td>✓</td><td>2026-03-14, 14/3/2026 (day first) or 14 Mar 2026</td></tr>
+        <tr><td><code>price</code></td><td>✓</td><td>1050000 or $1,050,000</td></tr>
+        <tr><td><code>suburb</code></td><td></td><td>Looked up from the address if empty</td></tr>
+        <tr><td><code>city</code></td><td></td><td>Looked up from the address if empty</td></tr>
+        <tr><td><code>bedrooms</code></td><td></td><td>3</td></tr>
+        <tr><td><code>floor_area</code></td><td></td><td>Square metres</td></tr>
+        <tr><td><code>land_area</code></td><td></td><td>Square metres, or 1.2 ha</td></tr>
+        <tr><td><code>source</code></td><td></td><td>Where the figure came from: a name or a web address</td></tr>
+        <tr><td><code>lat, lon</code></td><td></td><td>Looked up from the address if empty</td></tr>
+      </tbody>
+    </table></div>
+  </details>
+</section>
+
+<section>
+  <h2>2. Prices</h2>
+  <p id="examples" class="banner" hidden>These sales and suburbs are made up, to show how the page works. They disappear when you load a file.</p>
+  <div class="filters">
+    <label>City<select id="city"></select></label>
+    <label>Suburb<select id="suburb"></select></label>
+    <label>Period<select id="months"><option value="12">Last 12 months</option><option value="36">Last 3 years</option><option value="0">All</option></select></label>
+    <label>Bedrooms<select id="bedrooms"></select></label>
+  </div>
+  <p id="none" hidden>No sales fit these choices.</p>
+  <div id="tiles" aria-live="polite"></div>
+</section>
+
+<section>
+  <h2>On the map</h2>
+  <div id="map"></div>
+  <div id="legend"></div>
+  <p id="unplaced" class="muted"></p>
+</section>
+
+<section>
+  <h2>By suburb</h2>
+  <p class="muted">Choose a suburb to see only its sales. In the bars, the coloured part is the middle half of prices and the line is the median. “Few” marks fewer than 10 sales.</p>
+  <div class="scroll"><table id="suburbs"></table></div>
+</section>
+
+<section>
+  <h2>Median price each quarter</h2>
+  <p class="muted">All years, for the city, suburb and size chosen above. Quarters with fewer than 5 sales are left blank.</p>
+  <div id="chart" class="chart"></div>
+</section>
+
+<section>
+  <h2>Newest sales</h2>
+  <div class="scroll"><table id="recent"></table></div>
+  <p id="recent-note" class="muted"></p>
+</section>
+
+<section>
+  <details>
+    <summary>How to read this</summary>
+    <div class="notes">
+      <div><h3>Median</h3><p>Half of the homes sold for more and half for less. With few sales, one unusual home can move it a lot.</p></div>
+      <div><h3>Mix of homes</h3><p>A higher median can mean that larger or newer homes sold, not that prices rose. Choose a number of bedrooms for a fairer comparison.</p></div>
+      <div><h3>Period</h3><p>“Last 12 months” counts back from the newest sale in your file, not from today.</p></div>
+      <div><h3>What your file covers</h3><p>The figures describe only the sales in your file. If it misses some, so do they. Prices below $10,000 or above $100 million are left out.</p></div>
+      <div><h3>Your file</h3><p>Load only data that you may collect and use. The site keeps no copy; clearing the browser’s data removes it, so keep your own file.</p></div>
+    </div>
+  </details>
+</section>
+
+<footer class="muted">Address positions: <a href="https://www.linz.govt.nz">Toitū Te Whenua Land Information New Zealand</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, through <a href="https://docs.overturemaps.org/attribution/">Overture Maps Foundation</a>. Map drawn with <a href="https://leafletjs.com">Leaflet</a>. <a href="https://github.com/yungshan629/nz-housing">Source code</a></footer>
+</main>
+</body>
+</html>

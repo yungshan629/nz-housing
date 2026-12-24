@@ -1,0 +1,34 @@
+:is(input, select, .button) { font: inherit; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+.button { cursor: pointer; text-decoration: none; }
+.button:hover { background: var(--panel); }
+.button:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.button input { position: absolute; opacity: 0; width: 1px; height: 1px; padding: 0; }
+.main { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.main:hover { background: var(--ink); opacity: .85; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 12px 0 18px; }
+.filters label { display: grid; gap: 4px; font-size: 14px; }
+#problems p { color: var(--up); font-size: 14px; margin: 0 0 4px; }
+.banner { padding: 10px 14px; border: 1px solid var(--line); border-left: 4px solid var(--series-2); border-radius: 8px; max-width: none; }
+
+#tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+#tiles div { display: grid; align-content: start; gap: 2px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+#tiles b { font-size: 26px; line-height: 1.25; font-weight: 600; }
+
+#map { height: 460px; border-radius: 8px; border: 1px solid var(--line); z-index: 0; }
+@media (max-width: 800px) { #map { height: 340px; } }
+.leaflet-popup-content { font: 14px/1.5 system-ui, sans-serif; }
+.leaflet-popup-content b { display: block; }
+#legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; margin: 8px 0; }
+#legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid #0e3d7e; margin-right: 6px; vertical-align: -1px; }
+
+#suburbs tbody tr { cursor: pointer; }
+#suburbs tbody tr:hover, #suburbs .chosen { background: var(--panel); }
+#suburbs td button { all: unset; cursor: pointer; text-decoration: underline; }
+#suburbs td button:focus-visible { outline: 2px solid var(--ink); }
+.few { margin-left: 6px; padding: 0 6px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); font-size: 12px; }
+.range { display: inline-block; position: relative; width: 110px; height: 8px; margin-left: 10px; border-radius: 4px; background: var(--line); }
+.range i { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: var(--bar); }
+.range b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+.format th, .format td { white-space: normal; text-align: left; vertical-align: top; }
+.format code { white-space: nowrap; }

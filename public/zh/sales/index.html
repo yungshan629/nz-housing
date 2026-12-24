@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成交價</title>
+<meta name="description" content="載入房屋成交檔案，看各郊區的中位價、成交量和價格範圍，並標在地圖上。">
+<link rel="icon" href="data:,">
+<link rel="alternate" hreflang="en" href="/en/sales/">
+<link rel="alternate" hreflang="zh-Hant" href="/zh/sales/">
+<link rel="stylesheet" href="/homes/leaflet/leaflet.css">
+<link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="/shared/charts.css">
+<link rel="stylesheet" href="/sales/sales.css">
+<script src="/sales/sales.js" type="module"></script>
+</head>
+<body>
+<main>
+<header>
+  <nav class="site-nav">
+    <a href="/zh/">市場快照</a>
+    <a href="/zh/homes/">找房子</a>
+    <a href="/zh/buy/">買房試算</a>
+    <a href="/zh/sales/" aria-current="page">成交價</a>
+    <a href="/zh/rent/">租金</a>
+    <a href="/zh/crime/">各地治安</a>
+    <a href="/zh/flood/">淹水圖</a>
+    <a href="/zh/report/">驗屋報告</a>
+    <a href="/en/sales/" lang="en" hreflang="en">English</a>
+  </nav>
+  <h1>成交價</h1>
+  <p>載入成交檔案，就能看到每個郊區的中位價、成交量和價格範圍，每筆成交也會標在地圖上。</p>
+  <p class="muted">本站不收集成交資料。你的檔案只留在這個瀏覽器，不會傳到任何地方。底圖來自 OpenStreetMap，對方會知道你在看地圖的哪一帶。</p>
+</header>
+
+<p id="error" role="alert" hidden>出了點問題，請重新整理頁面。</p>
+
+<section>
+  <h2>1. 載入成交資料</h2>
+  <div class="row">
+    <label class="button main">載入 CSV 檔<input id="import" type="file" accept=".csv,.tsv,.txt,text/csv"></label>
+    <a class="button" href="/sales/template.csv" download>下載範例檔</a>
+    <span id="file-tools" class="row" style="margin:0" hidden>
+      <button id="export" type="button" class="button">另存一份</button>
+      <button id="clear" type="button" class="button">刪除全部成交</button>
+    </span>
+  </div>
+  <p id="note" class="muted" role="status"></p>
+  <p id="progress" class="muted"></p>
+  <div id="problems"></div>
+  <details>
+    <summary>檔案格式</summary>
+    <p>CSV 檔，第一列是欄位名稱，順序不拘，其他欄位會略過。再載入別的檔案會加進現有資料；地址、日期和價格都相同的只算一筆。</p>
+    <div class="scroll"><table class="format">
+      <thead><tr><th scope="col">欄位</th><th scope="col">必填</th><th scope="col">範例</th></tr></thead>
+      <tbody>
+        <tr><td><code>address</code></td><td>✓</td><td>12 Example Street</td></tr>
+        <tr><td><code>sale_date</code></td><td>✓</td><td>2026-03-14、14/3/2026（日在前）或 14 Mar 2026</td></tr>
+        <tr><td><code>price</code></td><td>✓</td><td>1050000 或 $1,050,000</td></tr>
+        <tr><td><code>suburb</code></td><td></td><td>空白時會用地址查</td></tr>
+        <tr><td><code>city</code></td><td></td><td>空白時會用地址查</td></tr>
+        <tr><td><code>bedrooms</code></td><td></td><td>3</td></tr>
+        <tr><td><code>floor_area</code></td><td></td><td>平方公尺</td></tr>
+        <tr><td><code>land_area</code></td><td></td><td>平方公尺，或 1.2 ha</td></tr>
+        <tr><td><code>source</code></td><td></td><td>資料從哪來：名稱或網址</td></tr>
+        <tr><td><code>lat, lon</code></td><td></td><td>空白時會用地址查</td></tr>
+      </tbody>
+    </table></div>
+  </details>
+</section>
+
+<section>
+  <h2>2. 看行情</h2>
+  <p id="examples" class="banner" hidden>這些成交和郊區都是虛構的，用來示範。載入檔案後就會消失。</p>
+  <div class="filters">
+    <label>城市<select id="city"></select></label>
+    <label>郊區<select id="suburb"></select></label>
+    <label>期間<select id="months"><option value="12">最近 12 個月</option><option value="36">最近 3 年</option><option value="0">全部</option></select></label>
+    <label>房數<select id="bedrooms"></select></label>
+  </div>
+  <p id="none" hidden>沒有符合條件的成交。</p>
+  <div id="tiles" aria-live="polite"></div>
+</section>
+
+<section>
+  <h2>地圖</h2>
+  <div id="map"></div>
+  <div id="legend"></div>
+  <p id="unplaced" class="muted"></p>
+</section>
+
+<section>
+  <h2>各郊區比較</h2>
+  <p class="muted">點一個郊區就只看那裡的成交。橫條的彩色部分是中間一半的價格，直線是中位價。標「太少」的不到 10 筆。</p>
+  <div class="scroll"><table id="suburbs"></table></div>
+</section>
+
+<section>
+  <h2>每季中位價</h2>
+  <p class="muted">依上面選的城市、郊區和房數，列出所有年份。不到 5 筆的季度留空。</p>
+  <div id="chart" class="chart"></div>
+</section>
+
+<section>
+  <h2>最新成交</h2>
+  <div class="scroll"><table id="recent"></table></div>
+  <p id="recent-note" class="muted"></p>
+</section>
+
+<section>
+  <details>
+    <summary>怎麼看這些數字</summary>
+    <div class="notes">
+      <div><h3>中位價</h3><p>一半的房子賣得比它高，一半比它低。成交少的時候，一間特別的房子就可能讓它差很多。</p></div>
+      <div><h3>房子組合不同</h3><p>中位價變高，可能只是賣出的房子比較大或比較新，不一定是漲價。選定房數來比會比較公平。</p></div>
+      <div><h3>期間</h3><p>「最近 12 個月」是從檔案裡最新一筆成交往前算，不是從今天算。</p></div>
+      <div><h3>檔案涵蓋多少</h3><p>這些數字只代表檔案裡的成交，檔案漏掉的這裡也看不到。低於 $10,000 或高於 1 億的價格會略過。</p></div>
+      <div><h3>你的檔案</h3><p>請只載入你有權收集和使用的資料。本站沒有備份，清除瀏覽器資料就會不見，請自己留一份檔案。</p></div>
+    </div>
+  </details>
+</section>
+
+<footer class="muted">地址位置：<a href="https://www.linz.govt.nz">Toitū Te Whenua Land Information New Zealand</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>），經由 <a href="https://docs.overturemaps.org/attribution/">Overture Maps Foundation</a>。地圖使用 <a href="https://leafletjs.com">Leaflet</a>。<a href="https://github.com/yungshan629/nz-housing">程式碼</a></footer>
+</main>
+</body>
+</html>

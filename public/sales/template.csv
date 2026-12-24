@@ -1,0 +1,3 @@
+address,suburb,city,sale_date,price,bedrooms,floor_area,land_area,source,lat,lon
+1 Made-up Street,Example Bay,Auckland,2026-03-14,1050000,3,120,450,my own notes,,
+2/3 Made-up Street,Example Bay,Auckland,14/03/2026,"$820,000",2,75,,council,,

@@ -1,0 +1,43 @@
+/** Text that sales.js writes at run time. Fixed text lives in each language's index.html. */
+const list = (rows, name) => rows.slice(0, 8).map(name).join(', ') + (rows.length > 8 ? '…' : '');
+
+export const STRINGS = {
+  en: {
+    day: date => new Date(`${date}T00:00:00Z`).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }),
+    quarter: date => `${date.toLocaleDateString('en-NZ', { month: 'short', year: 'numeric', timeZone: 'UTC' })} quarter`,
+    exampleCity: 'Made-up City', allCities: 'All cities', allSuburbs: 'All suburbs', unknown: 'Suburb not known', anySize: 'Any size', bedrooms: n => `${n} bedroom${n === 1 ? '' : 's'}`, most: n => `${n} or more bedrooms`,
+    sales: 'Sales', median: 'Median price', middle: 'Middle half of prices', perMetre: 'Median per m² of floor',
+    span: (from, to) => `${from} to ${to}`, few: 'Few sales, so the median is a rough guide', fewTag: 'few', withFloor: n => `from ${n} sale${n === 1 ? '' : 's'} with a floor area`, none: 'No sales fit these choices.',
+    columns: { suburb: 'Suburb', city: 'City', count: 'Sales', median: 'Median', middle: 'Middle half', perMetre: 'Per m²', latest: 'Latest sale' },
+    recent: { date: 'Date', address: 'Address', price: 'Price', bedrooms: 'Beds', floor: 'Floor', land: 'Land', source: 'Source' },
+    shown: (n, all) => (n < all ? `The newest ${n} of ${all} sales.` : ''),
+    chart: 'Median price each quarter', inQuarter: n => `${n} sale${n === 1 ? '' : 's'}`, tooFew: 'fewer than 5 sales, no median', noChart: 'Not enough sales in at least two quarters to draw a line.',
+    upTo: price => `up to ${price}`, over: price => `over ${price}`, unplaced: n => (n ? `${n} sale${n === 1 ? ' is' : 's are'} not on the map, because the address was not found.` : ''),
+    reading: 'Reading the file…', placing: (done, all) => `Finding addresses on the map: ${done} of ${all}`,
+    imported: (added, repeated) => `Added ${added} sale${added === 1 ? '' : 's'}.${repeated ? ` ${repeated} were already here.` : ''}`,
+    missing: columns => `Nothing was loaded: the file is missing these columns: ${columns.join(', ')}. See the file format below.`,
+    skipped: { address: rows => `No address, rows ${list(rows, r => r)}.`, date: rows => `Date not understood, rows ${list(rows, r => r)}.`, future: rows => `Date in the future, rows ${list(rows, r => r)}.`, price: rows => `No price, or one below $10,000 or above $100 million, rows ${list(rows, r => r)}.` },
+    left: n => `${n} row${n === 1 ? ' was' : 's were'} left out.`, noSales: 'The file has no sales this page can read.', wrongFile: 'That is not a CSV file. In Excel or Google Sheets, save the sheet as CSV first.',
+    notSaved: 'This browser did not save the sales, so they will be gone when you close the page.', placeFailed: 'Some addresses could not be looked up. Refresh the page to try again.',
+    confirm: 'Press again to remove all', clear: 'Remove all sales', removed: 'All sales were removed from this browser.',
+  },
+  zh: {
+    day: date => date.replaceAll('-', '/'),
+    quarter: date => `${date.getUTCFullYear()} 年第 ${Math.floor(date.getUTCMonth() / 3) + 1} 季`,
+    exampleCity: '虛構市', allCities: '所有城市', allSuburbs: '所有郊區', unknown: '不知道郊區', anySize: '不限房數', bedrooms: n => `${n} 房`, most: n => `${n} 房以上`,
+    sales: '成交量', median: '中位價', middle: '中間一半的價格', perMetre: '室內每平方公尺中位價',
+    span: (from, to) => `${from} 到 ${to}`, few: '成交太少，中位價只能大概參考', fewTag: '太少', withFloor: n => `依 ${n} 筆有室內面積的成交`, none: '沒有符合條件的成交。',
+    columns: { suburb: '郊區', city: '城市', count: '成交量', median: '中位價', middle: '中間一半', perMetre: '每平方公尺', latest: '最近成交' },
+    recent: { date: '日期', address: '地址', price: '成交價', bedrooms: '房數', floor: '室內', land: '土地', source: '來源' },
+    shown: (n, all) => (n < all ? `只列最新 ${n} 筆，共 ${all} 筆。` : ''),
+    chart: '每季中位價', inQuarter: n => `成交 ${n} 筆`, tooFew: '不到 5 筆，不算中位價', noChart: '至少要有兩季成交夠多，才畫得出線。',
+    upTo: price => `${price} 以下`, over: price => `超過 ${price}`, unplaced: n => (n ? `有 ${n} 筆查不到地址，沒有標在地圖上。` : ''),
+    reading: '正在讀檔案…', placing: (done, all) => `正在查地圖位置：${done}／${all}`,
+    imported: (added, repeated) => `加入 ${added} 筆成交。${repeated ? `另外 ${repeated} 筆原本就有。` : ''}`,
+    missing: columns => `沒有載入：檔案缺少欄位 ${columns.join('、')}。請看下面的檔案格式。`,
+    skipped: { address: rows => `沒有地址：第 ${list(rows, r => r)} 列。`, date: rows => `日期看不懂：第 ${list(rows, r => r)} 列。`, future: rows => `日期在未來：第 ${list(rows, r => r)} 列。`, price: rows => `沒有價格，或低於 $10,000、高於 1 億：第 ${list(rows, r => r)} 列。` },
+    left: n => `略過 ${n} 列。`, noSales: '檔案裡沒有本頁讀得懂的成交。', wrongFile: '這不是 CSV 檔。請先在 Excel 或 Google 試算表另存成 CSV。',
+    notSaved: '瀏覽器沒有存成功，關掉頁面後這些成交就會不見。', placeFailed: '有些地址沒有查成功，重新整理頁面會再試一次。',
+    confirm: '再按一次就全部刪除', clear: '刪除全部成交', removed: '已從這個瀏覽器刪除全部成交。',
+  },
+};
