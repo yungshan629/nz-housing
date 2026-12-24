@@ -1,0 +1,14 @@
+.form { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px 16px; margin: 14px 0; align-items: end; }
+@media (max-width: 480px) { .form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.form label { display: grid; gap: 4px; font-size: 14px; line-height: 1.4; }
+.form :is(input, select), .button { font: inherit; width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+.button { width: auto; cursor: pointer; }
+#afford { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 18px 0 14px; }
+#afford div { display: grid; align-content: start; gap: 2px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+#afford b { font-size: 28px; line-height: 1.2; font-weight: 600; }
+#answer { font-size: 22px; font-weight: 600; line-height: 1.35; margin: 18px 0 6px; }
+#short { color: var(--up); font-size: 14px; }
+.key { display: flex; gap: 18px; font-size: 14px; margin: 14px 0 6px; }
+.key i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: 4px; }
+.key .buy { background: var(--bar); }
+.key .rent { background: var(--series-2); }

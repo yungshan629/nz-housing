@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>買得起嗎？買還是租？</title>
+<meta name="description" content="試算在紐西蘭最高買得起多少錢的房子，並比較買房和租房多年後的差別。">
+<link rel="icon" href="data:,">
+<link rel="alternate" hreflang="en" href="/en/buy/">
+<link rel="alternate" hreflang="zh-Hant" href="/zh/buy/">
+<link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="/shared/charts.css">
+<link rel="stylesheet" href="/buy/buy.css">
+<script src="/buy/buy.js" type="module"></script>
+</head>
+<body>
+<main>
+<header>
+  <nav class="site-nav">
+    <a href="/zh/">市場快照</a>
+    <a href="/zh/homes/">找房子</a>
+    <a href="/zh/buy/" aria-current="page">買房試算</a>
+    <a href="/zh/rent/">租金</a>
+    <a href="/zh/crime/">各地治安</a>
+    <a href="/zh/flood/">淹水圖</a>
+    <a href="/en/buy/" lang="en" hreflang="en">English</a>
+  </nav>
+  <h1>買得起嗎？買還是租？</h1>
+  <p>輸入自己的數字。第一部分估算銀行大概能支持到多高的房價，第二部分比較買房和租一間類似的房子。</p>
+  <p class="muted">一開始的數字只是範例。你輸入的內容只存在這個瀏覽器。這是一般資訊，不是理財建議，銀行或貸款顧問會看得更細。</p>
+</header>
+
+<p id="error" role="alert" hidden>資料載入失敗，請重新整理頁面。</p>
+
+<section>
+  <div class="tools"><label for="area">城市或地區</label><select id="area"></select><button id="up" type="button" hidden></button><button id="reset" type="button">恢復範例數字</button></div>
+  <h2>1. 買得起多少？</h2>
+  <div class="form">
+    <label>你的稅前年收入（紐幣）<input name="income1" type="number" inputmode="decimal" step="1000"></label>
+    <label>第二人的稅前年收入<input name="income2" type="number" inputmode="decimal" step="1000"></label>
+    <label>自備款，含 KiwiSaver<input name="deposit" type="number" inputmode="decimal" step="1000"></label>
+    <label>每月生活費，不含住房<input name="living" type="number" inputmode="decimal" step="100"></label>
+    <label>一年的地方稅和保險<input name="owning" type="number" inputmode="decimal" step="100"></label>
+    <label>最低自備款比例<select name="minDeposit"><option value="20">20%</option><option value="10">10%</option><option value="5">5%</option></select></label>
+  </div>
+  <details>
+    <summary>貸款利率、年數和其他負債</summary>
+    <div class="form">
+    <label>貸款利率（%）<input name="rate" type="number" inputmode="decimal" step="0.01"></label>
+    <label>銀行測試利率（%）<input name="testRate" type="number" inputmode="decimal" step="0.01"></label>
+    <label>貸款年數<input name="loanYears" type="number" inputmode="decimal" step="1"></label>
+    <label>其他負債總額<input name="debt" type="number" inputmode="decimal" step="1000"></label>
+    <label>其他負債每月還款<input name="debtPayment" type="number" inputmode="decimal" step="50"></label>
+    </div>
+  </details>
+  <div id="afford" aria-live="polite"></div>
+  <p id="limit"></p>
+  <p id="median"></p>
+  <p id="limits" class="muted"></p>
+</section>
+
+<section>
+  <h2>2. 買還是租？</h2>
+  <p class="muted">自備款、利率、年數、地方稅和保險沿用第一部分。房價先填當地成交價中位數，租金先填新租約平均。兩者不是同一種房子，請改成你真的會考慮的房價和租金。</p>
+  <div class="form">
+    <label>房價<input name="price" type="number" inputmode="decimal" step="1000"></label>
+    <label>類似房子的每週租金<input name="rent" type="number" inputmode="decimal" step="10"></label>
+    <label>打算住幾年<input name="stay" type="number" inputmode="decimal" step="1"></label>
+    <label>房價每年漲幅（%）<input name="growth" type="number" inputmode="decimal" step="0.1"></label>
+  </div>
+  <p id="short"></p>
+  <details>
+    <summary>租金漲幅、存款報酬、維修和費用</summary>
+    <div class="form">
+    <label>租金每年漲幅（%）<input name="rentGrowth" type="number" inputmode="decimal" step="0.1"></label>
+    <label>存款或投資稅後年報酬（%）<input name="savings" type="number" inputmode="decimal" step="0.1"></label>
+    <label>每年維修（房價的 %）<input name="upkeep" type="number" inputmode="decimal" step="0.1"></label>
+    <label>買房費用<input name="buying" type="number" inputmode="decimal" step="100"></label>
+    <label>賣房費用（房價的 %）<input name="selling" type="number" inputmode="decimal" step="0.1"></label>
+    </div>
+  </details>
+  <p id="answer" aria-live="polite"></p>
+  <p id="needs"></p>
+  <p id="past" class="muted"></p>
+  <p class="muted"><span id="first"></span> <span id="even"></span></p>
+  <h3>每年底賣掉的話，各剩多少錢</h3>
+  <div class="key"><span><i class="buy"></i>買房</span><span><i class="rent"></i>租房</span></div>
+  <div id="chart" class="chart"></div>
+</section>
+
+<section>
+  <details>
+    <summary>怎麼算的、沒有算進什麼</summary>
+    <div class="notes">
+      <div><h3>三個上限</h3><p>最高房價取三者中最低的：自備款除以銀行接受的最低比例；稅後收入扣掉開支後，用銀行測試利率付得起的貸款；總負債不超過稅前年收入的六倍。</p></div>
+      <div><h3>貸款規定</h3><p>自備款不到 20% 的貸款，最多占銀行自住新貸款的 25%；負債超過收入六倍的，最多占 20%。First Home Loan 只要 5%，但另有條件，見 <a href="https://www.kaingaora.govt.nz/firsthomeloan">Kāinga Ora</a>。自備款低通常要多付費用，這裡沒有算。</p></div>
+      <div><h3>測試利率</h3><p>銀行會確認利率更高時你還付得起。2026 年 12 月，四大銀行用的大約是 7.1%。各銀行也有自己的最低生活費標準。</p></div>
+      <div><h3>稅後收入</h3><p>扣掉所得稅和 ACC 費，適用到 2027 年 3 月。沒有扣 KiwiSaver 和學貸還款，有的話請加進生活費。</p></div>
+      <div><h3>買和租的比法</h3><p>兩邊每月花一樣多。買房比較貴時，租房的人把差額存起來，反過來也一樣。租房的人還保留自備款並賺取報酬。買房最後剩下的是賣價扣掉賣房費用和剩餘貸款。如果你不會把差額存下來，租房實際上沒有這裡顯示的那麼好。</p></div>
+      <div><h3>漲幅</h3><p>房價和租金一開始都設每年 2%，是央行通膨目標的中間值。這是假設，不是預測，可以試試過去的數字和更低的數字。地方稅、保險和維修也假設每年漲 2%，近年常漲得更快。</p></div>
+      <div><h3>沒有算進去的</h3><p>假設貸款利率一直不變。提前解約金、公寓管理費、買後短期內賣掉的稅、搬家費和租屋押金都沒有算。</p></div>
+    </div>
+  </details>
+</section>
+
+<footer class="muted">資料來源：成交價中位數和房價指數，<a href="/zh/">Ministry for Cities, Environment, Regions and Transport</a>；租金，<a href="/zh/rent/">Ministry of Business, Innovation and Employment</a>；一年期固定利率，<a href="https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/new-residential-mortgage-standard-interest-rates">紐西蘭央行</a> B30 表的新貸款平均利率，<span id="rate-note"></span>。試算為本站計算。 <a href="https://github.com/yungshan629/nz-housing">程式碼</a></footer>
+</main>
+</body>
+</html>

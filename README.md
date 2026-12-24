@@ -4,6 +4,7 @@ New Zealand housing research for home buyers, built on public data.
 
 - **Market snapshot** (home page): charts of house prices, median sale price and sales for New Zealand, 66 cities and districts and Auckland's 21 local boards, with a ranking and a map of yearly changes, plus the Official Cash Rate and average home loan rates.
 - **Find a home**: visitors add the homes they are considering, and each gets a score out of 100 for its location, with reasons, on a map. They choose how much crime, past price growth, schools, public transport, parks, stores, medical care and views count. What they enter stays in their browser.
+- **Afford and buy**: a calculator for the highest price a visitor's income and deposit support, and for how buying compares with renting over the years. It starts from the chosen area's prices and rents and the latest average loan rate. What visitors enter stays in their browser.
 - **Rents**: average weekly rent for new tenancies in the same areas, and rent by number of bedrooms up to September 2024, when the bedroom records stop being reliable.
 - **Crime by area**: reported crime across New Zealand's 66 cities and districts, Auckland's 21 local boards and 1,871 small areas.
 - **Flood maps**: the flood layers of 11 councils whose licence allows it, with the share of land around homes they cover for each small area, and links to the official maps everywhere else.
@@ -13,8 +14,9 @@ The site is in English and Traditional Chinese. The pages remember the city or d
 ## How it works
 
 - `public/` is the whole website: plain HTML, CSS and JavaScript with no build step.
-- Each language has its own pages (`public/en/`, `public/zh/`). Each page's code, styles and data are shared between languages (`public/market/`, `public/homes/`, `public/rent/`, `public/crime/`, `public/flood/`), and text built by scripts lives in its `strings.js`. `public/shared/` holds what every page uses.
+- Each language has its own pages (`public/en/`, `public/zh/`). Each page's code, styles and data are shared between languages (`public/market/`, `public/homes/`, `public/buy/`, `public/rent/`, `public/crime/`, `public/flood/`), and text built by scripts lives in its `strings.js`. `public/shared/` holds what every page uses.
 - `public/homes/score.js` does the scoring without any page code, so the browser and the Worker share it. `public/homes/leaflet/` is an unmodified copy of Leaflet 1.9.4, apart from its source map link.
+- `public/buy/calc.js` holds the calculator's formulas. Its `RULES` (tax brackets, ACC levy, debt limit) and the bank test rate in `public/buy/buy.js` need checking every April and when the Reserve Bank or the banks change them.
 - `pipeline/` holds the Python scripts that download the raw data and write the JSON files the pages read.
 - `worker/` is the private area under `/my/`, described below. No other page runs any server code.
 - Cloudflare Workers serves `public/` as static assets and redeploys on every push to `main` (`wrangler.jsonc`).
@@ -114,6 +116,14 @@ Find a home:
 - Schools, transport, parks, stores and medical care use straight-line distance. School zones and how often buses and trains run are not included.
 - Mapped flooding within 30 m is a warning, not part of the score, and exists for 11 councils only.
 - The site never reads listing sites. It only links to their searches.
+
+Afford and buy:
+
+- The highest price is the lowest of three limits: the deposit, the payments that fit at the banks' test rate (about 7.1% in December 2026), and total debt of six times income before tax. Banks add checks of their own.
+- Buying and renting are compared at equal monthly spending: whoever pays less saves the difference. The loan rate stays the same for the whole term.
+- Price and rent growth start at 2% a year, an assumption that visitors can change, not a forecast.
+- Low-deposit fees, break fees, body corporate fees and tax on gains are left out.
+- General information, not financial advice.
 
 ## Data sources
 

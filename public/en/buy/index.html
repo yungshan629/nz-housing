@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What can you afford, and is buying better than renting?</title>
+<meta name="description" content="Work out the highest home price you can afford in New Zealand, and compare buying with renting over the years.">
+<link rel="icon" href="data:,">
+<link rel="alternate" hreflang="en" href="/en/buy/">
+<link rel="alternate" hreflang="zh-Hant" href="/zh/buy/">
+<link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="/shared/charts.css">
+<link rel="stylesheet" href="/buy/buy.css">
+<script src="/buy/buy.js" type="module"></script>
+</head>
+<body>
+<main>
+<header>
+  <nav class="site-nav">
+    <a href="/en/">Market snapshot</a>
+    <a href="/en/homes/">Find a home</a>
+    <a href="/en/buy/" aria-current="page">Afford and buy</a>
+    <a href="/en/rent/">Rents</a>
+    <a href="/en/crime/">Crime by area</a>
+    <a href="/en/flood/">Flood maps</a>
+    <a href="/zh/buy/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a>
+  </nav>
+  <h1>What can you afford, and is buying better than renting?</h1>
+  <p>Enter your own numbers. The first part estimates the highest price a bank is likely to support. The second compares buying a home with renting a similar one.</p>
+  <p class="muted">The numbers shown first are examples. What you enter stays in this browser. This is general information, not financial advice; a bank or mortgage adviser will look at more than this.</p>
+</header>
+
+<p id="error" role="alert" hidden>The data did not load. Please refresh the page.</p>
+
+<section>
+  <div class="tools"><label for="area">City or district</label><select id="area"></select><button id="up" type="button" hidden></button><button id="reset" type="button">Back to the examples</button></div>
+  <h2>1. What can you afford?</h2>
+  <div class="form">
+    <label>Your income a year, before tax ($)<input name="income1" type="number" inputmode="decimal" step="1000"></label>
+    <label>Second person’s income a year ($)<input name="income2" type="number" inputmode="decimal" step="1000"></label>
+    <label>Deposit, with KiwiSaver ($)<input name="deposit" type="number" inputmode="decimal" step="1000"></label>
+    <label>Living costs a month, without housing ($)<input name="living" type="number" inputmode="decimal" step="100"></label>
+    <label>Council rates and insurance a year ($)<input name="owning" type="number" inputmode="decimal" step="100"></label>
+    <label>Smallest deposit<select name="minDeposit"><option value="20">20%</option><option value="10">10%</option><option value="5">5%</option></select></label>
+  </div>
+  <details>
+    <summary>Loan rates, term and other debts</summary>
+    <div class="form">
+    <label>Interest rate (%)<input name="rate" type="number" inputmode="decimal" step="0.01"></label>
+    <label>Bank’s test rate (%)<input name="testRate" type="number" inputmode="decimal" step="0.01"></label>
+    <label>Loan term (years)<input name="loanYears" type="number" inputmode="decimal" step="1"></label>
+    <label>Other debts owed ($)<input name="debt" type="number" inputmode="decimal" step="1000"></label>
+    <label>Payments on them a month ($)<input name="debtPayment" type="number" inputmode="decimal" step="50"></label>
+    </div>
+  </details>
+  <div id="afford" aria-live="polite"></div>
+  <p id="limit"></p>
+  <p id="median"></p>
+  <p id="limits" class="muted"></p>
+</section>
+
+<section>
+  <h2>2. Buy or rent?</h2>
+  <p class="muted">Uses the deposit, loan rate, term, council rates and insurance from the first part. The price is the median sale and the rent the average new tenancy in the area. They are not the same kind of home, so enter a price and rent for homes you would really choose between.</p>
+  <div class="form">
+    <label>Home price ($)<input name="price" type="number" inputmode="decimal" step="1000"></label>
+    <label>Rent a week for a similar home ($)<input name="rent" type="number" inputmode="decimal" step="10"></label>
+    <label>Years you would stay<input name="stay" type="number" inputmode="decimal" step="1"></label>
+    <label>Price growth a year (%)<input name="growth" type="number" inputmode="decimal" step="0.1"></label>
+  </div>
+  <p id="short"></p>
+  <details>
+    <summary>Rent growth, savings, upkeep and fees</summary>
+    <div class="form">
+    <label>Rent growth a year (%)<input name="rentGrowth" type="number" inputmode="decimal" step="0.1"></label>
+    <label>Return on savings a year, after tax (%)<input name="savings" type="number" inputmode="decimal" step="0.1"></label>
+    <label>Upkeep a year (% of price)<input name="upkeep" type="number" inputmode="decimal" step="0.1"></label>
+    <label>Costs of buying ($)<input name="buying" type="number" inputmode="decimal" step="100"></label>
+    <label>Costs of selling (% of price)<input name="selling" type="number" inputmode="decimal" step="0.1"></label>
+    </div>
+  </details>
+  <p id="answer" aria-live="polite"></p>
+  <p id="needs"></p>
+  <p id="past" class="muted"></p>
+  <p class="muted"><span id="first"></span> <span id="even"></span></p>
+  <h3>What you would have if you sold at the end of each year</h3>
+  <div class="key"><span><i class="buy"></i>Buy</span><span><i class="rent"></i>Rent</span></div>
+  <div id="chart" class="chart"></div>
+</section>
+
+<section>
+  <details>
+    <summary>How this is worked out and what it leaves out</summary>
+    <div class="notes">
+      <div><h3>Three limits</h3><p>The highest price is the lowest of three: your deposit divided by the smallest deposit a bank accepts; the loan whose payments fit in what is left of your pay at the bank’s test rate; and a total debt of six times your income before tax.</p></div>
+      <div><h3>Lending rules</h3><p>Banks may lend only a small share of new loans with less than 20% deposit (25% of lending to owner-occupiers) or above six times income (20%). The First Home Loan needs 5% and has its own conditions. See <a href="https://www.kaingaora.govt.nz/firsthomeloan">Kāinga Ora</a>. Low deposits usually cost extra, which is not included.</p></div>
+      <div><h3>Test rate</h3><p>Banks check that you could still pay at a higher rate. In December 2026 the four largest used about 7.1%. Each bank also has its own minimum living costs.</p></div>
+      <div><h3>Take-home pay</h3><p>Income tax and the ACC levy for the year to March 2027. KiwiSaver contributions and student loan payments are not taken off, so add them to living costs.</p></div>
+      <div><h3>Buying against renting</h3><p>Both spend the same each month. If owning costs more, the renter saves the difference, and the other way round. The renter also keeps the deposit and earns on it. The owner’s total is the sale price less selling costs and the loan left. If you would not save the difference, renting looks better here than it would be.</p></div>
+      <div><h3>Growth</h3><p>Prices and rents start at 2% a year, the middle of the Reserve Bank’s inflation target. That is an assumption, not a forecast. Try the past figures and lower ones too. Council rates, insurance and upkeep also rise 2% a year here; in recent years they have often risen faster.</p></div>
+      <div><h3>Left out</h3><p>The loan rate stays the same for the whole term. Break fees, body corporate fees, tax on gains when selling soon after buying, moving costs and rental bonds are not included.</p></div>
+    </div>
+  </details>
+</section>
+
+<footer class="muted">Sources: median prices and price index, <a href="/en/">Ministry for Cities, Environment, Regions and Transport</a>; rents, <a href="/en/rent/">Ministry of Business, Innovation and Employment</a>; one-year loan rate, <a href="https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/new-residential-mortgage-standard-interest-rates">Reserve Bank of New Zealand</a>, table B30, average on new loans, <span id="rate-note"></span>. The calculations are our own. <a href="https://github.com/yungshan629/nz-housing">Source code</a></footer>
+</main>
+</body>
+</html>
