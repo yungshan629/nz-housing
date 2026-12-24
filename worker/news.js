@@ -245,7 +245,7 @@ export async function update(env, now = Date.now()) {
       }
     }
     for (const entry of source.headlines ? [] : fresh.slice(0, PER_RUN)) {
-      const answer = await summarise(env, source, entry).catch(error => { console.warn(String(error)); return null; });
+      const answer = await summarise(env, source, entry); // an error, such as a used-up quota, ends the run and costs no try
       const item = { link: entry.link, source: source.name, date: entry.date.toISOString(), title: entry.title };
       const tries = (news.tries[entry.link] ?? 0) + 1;
       if (answer?.relevant === false) news.tries[entry.link] = TRIES;

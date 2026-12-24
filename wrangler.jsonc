@@ -8,7 +8,7 @@
   // Housing news: the store is created on the first deploy, and each run checks one source.
   "kv_namespaces": [{ "binding": "NEWS" }],
   "ai": { "binding": "AI" },
-  "triggers": { "crons": ["*/15 * * * *"] },
+  "triggers": { "crons": ["*/5 * * * *"] },
   // The private area stays closed until both are set: the Access team's address and the application's audience tag.
   "vars": { "ACCESS_ISSUER": "", "ACCESS_AUD": "" }
 }

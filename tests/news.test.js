@@ -134,3 +134,15 @@ test('after repeated failures only the title and link are kept', async () => {
   assert.deepEqual(items.map(item => [item.title, item.zh]), [['New', undefined]]);
   assert.equal(env.AI.calls, 4);
 });
+
+test('a used-up quota costs no try, and what was done is kept', async () => {
+  const release = n => [`New ${n}`, `https://example.com/release/${n}`, 'Tue, 01 Dec 2026 08:00:00 +1300'];
+  const env = setUp({ [HOUSING]: feed(release(1), release(2)), 'https://example.com/release/1': '104 homes', 'https://example.com/release/2': '104 homes' }, good);
+  const run = env.AI.run;
+  env.AI.run = function limited(...args) { if (this.calls >= 1 && args[1].messages[0].content !== CHECK) throw new Error('quota'); return run.apply(this, args); };
+  for (let i = 0; i < 30; i++) await update(env, NOW + i * 36e5);
+  assert.equal((await show(env)).items.length, 1);
+  env.AI.run = run;
+  for (let i = 30; i < 45; i++) await update(env, NOW + i * 36e5);
+  assert.deepEqual((await show(env)).items.map(item => item.zh), ['共有 104 戶。', '共有 104 戶。']);
+});
