@@ -79,6 +79,8 @@ A scheduled run every 15 minutes checks the source that is due, each about every
 - Media headlines are stored unchanged for 14 days, with the outlet's name and a link. Media text is never fetched, and nothing from the media goes to the model.
 - Beehive article pages often refuse programs. The summary then uses the short description in the feed, and nothing tries to get around the refusal.
 
+The suburb list comes from the home finder's address files: `python -m pipeline.suburbs`.
+
 Terms, checked in December 2026. Check them again before adding a source:
 
 | Source | Use here | Why |
@@ -90,7 +92,7 @@ Terms, checked in December 2026. Check them again before adding a source:
 | NZ Herald | Headline and link | Its RSS licence allows unchanged headlines with links; no AI use |
 | RNZ, 1News, Stuff, The Post, Newsroom | Headline and link, found through GDELT | GDELT allows any use with a citation; RNZ's own feeds may not be used on other sites |
 | interest.co.nz, OneRoof, The Spinoff | Not collected | Their terms forbid it |
-| Reddit, Bluesky, YouTube | Links to live searches | Collecting needs an approved app, a login or a key |
+| Facebook, Reddit, Neighbourly, X | Links only, by suburb (`public/news/locals.js`) | Facebook has no API for groups, Reddit is closing its public API (no new requests since 31 October 2026), and X charges for each post read |
 
 ## The private area
 

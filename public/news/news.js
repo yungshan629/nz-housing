@@ -1,4 +1,5 @@
 import { $, el, language, loadJson, run } from '/shared/dom.js';
+import { findSuburb, localLinks } from './locals.js';
 import { STRINGS } from './strings.js';
 
 const TEXT = STRINGS[language];
@@ -49,4 +50,23 @@ run(async () => {
   ].filter(Boolean).join(' ');
   draw();
   drawHeadlines(HEADLINES);
+});
+
+function drawLocals(cities) {
+  const text = $('#suburb').value, found = findSuburb(cities, text);
+  $('#unknown').textContent = text && !found ? TEXT.unknown : '';
+  if (!found) return $('#locals').replaceChildren();
+  const { place, subreddit, links } = localLinks(found.suburb, found.city);
+  $('#locals').replaceChildren(...Object.entries(links).map(([site, href]) => {
+    const [name, about] = TEXT.locals[site];
+    return el('li', {}, el('a', { href, target: '_blank', rel: 'noopener' }, `${name}: ${place}`),
+      el('span', { className: 'muted' }, typeof about === 'function' ? about(subreddit) : about));
+  }));
+}
+
+run(async () => {
+  const cities = await loadJson('/news/suburbs.json');
+  $('#suburbs').append(...Object.entries(cities).flatMap(([city, suburbs]) => suburbs.map(suburb => el('option', { value: `${suburb}, ${city}` }))));
+  $('#suburb').addEventListener('change', () => drawLocals(cities));
+  drawLocals(cities);
 });

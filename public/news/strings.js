@@ -13,6 +13,13 @@ export const STRINGS = {
     sources: { beehive: 'New Zealand Government', stats: 'Stats NZ', rbnz: 'Reserve Bank of New Zealand', cotality: 'Podcast: The NZ Property Market (Cotality)' },
     noSummary: 'No summary: the automatic one did not pass the check against the original.',
     more: count => `Show ${count} more`,
+    unknown: 'Choose a suburb from the list. If several towns share the name, add the town, such as “Avondale, Auckland”.',
+    locals: {
+      facebook: ['Facebook', 'Community groups with this name. Needs a Facebook account; private groups ask you to join.'],
+      reddit: ['Reddit', subreddit => `Posts in r/${subreddit} that mention the suburb, newest first.`],
+      neighbourly: ['Neighbourly', 'The suburb’s public page. Taking part needs an account.'],
+      x: ['X', 'Posts that mention the suburb, newest first. Needs an account, and few New Zealanders use X.'],
+    },
     empty: 'No news yet. New releases appear here after the next check.',
   },
   zh: {
@@ -24,6 +31,13 @@ export const STRINGS = {
     sources: { beehive: '紐西蘭政府', stats: '紐西蘭統計局', rbnz: '紐西蘭央行', cotality: 'Podcast：The NZ Property Market（Cotality）' },
     noSummary: '沒有摘要：自動寫的摘要沒有通過和原文的比對。',
     more: count => `再看 ${count} 則`,
+    unknown: '請從清單選一個郊區。不同城市有同名郊區時，請加上城市，例如「Avondale, Auckland」。',
+    locals: {
+      facebook: ['Facebook', '名稱相符的社區社團。要登入 Facebook，私密社團要申請加入。'],
+      reddit: ['Reddit', subreddit => `r/${subreddit} 裡提到這個郊區的貼文，最新的在前。`],
+      neighbourly: ['Neighbourly', '這個郊區的公開頁面。要參與討論得先註冊。'],
+      x: ['X', '提到這個郊區的貼文，最新的在前。要登入，而且紐西蘭用 X 的人不多。'],
+    },
     empty: '目前還沒有新聞。下次檢查後，新的公告會出現在這裡。',
   },
 };

@@ -52,14 +52,12 @@
 
 <div class="columns">
   <section>
-    <h2>大家在討論什麼</h2>
-    <p class="muted">這裡還沒有收集社群貼文。下面的連結會直接打開各平台的即時搜尋：</p>
-    <ul class="places">
-      <li><a href="https://www.reddit.com/r/PersonalFinanceNZ/search/?q=house&amp;restrict_sr=1&amp;sort=new">Reddit：r/PersonalFinanceNZ 談買房</a></li>
-      <li><a href="https://www.reddit.com/r/newzealand/search/?q=house%20prices&amp;restrict_sr=1&amp;sort=new">Reddit：r/newzealand 談房價</a></li>
-      <li><a href="https://bsky.app/search?q=%22house%20prices%22%20NZ">Bluesky：紐西蘭房價</a></li>
-      <li><a href="https://www.youtube.com/results?search_query=new+zealand+property+market">YouTube：紐西蘭房市</a></li>
-    </ul>
+    <h2>居民怎麼說</h2>
+    <p class="muted">選一個郊區，就能打開當地居民聊天的地方。這裡不收集任何貼文，連結會直接打開該網站。</p>
+    <div class="tools"><label for="suburb">郊區</label><input id="suburb" list="suburbs" value="Glendene, Auckland" autocomplete="off"><datalist id="suburbs"></datalist></div>
+    <p id="unknown" class="muted" role="status"></p>
+    <ul id="locals"></ul>
+    <p class="muted">一般的買房討論：<a href="https://www.reddit.com/r/PersonalFinanceNZ/search/?q=house&amp;restrict_sr=1&amp;sort=new">r/PersonalFinanceNZ</a>, <a href="https://www.reddit.com/r/newzealand/search/?q=house%20prices&amp;restrict_sr=1&amp;sort=new">r/newzealand</a></p>
   </section>
   <section>
     <h2>其他新聞網站</h2>

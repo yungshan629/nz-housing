@@ -52,14 +52,12 @@
 
 <div class="columns">
   <section>
-    <h2>What people are saying</h2>
-    <p class="muted">Social media posts are not collected here yet. These links open a live search on each site:</p>
-    <ul class="places">
-      <li><a href="https://www.reddit.com/r/PersonalFinanceNZ/search/?q=house&amp;restrict_sr=1&amp;sort=new">Reddit: r/PersonalFinanceNZ on houses</a></li>
-      <li><a href="https://www.reddit.com/r/newzealand/search/?q=house%20prices&amp;restrict_sr=1&amp;sort=new">Reddit: r/newzealand on house prices</a></li>
-      <li><a href="https://bsky.app/search?q=%22house%20prices%22%20NZ">Bluesky: NZ house prices</a></li>
-      <li><a href="https://www.youtube.com/results?search_query=new+zealand+property+market">YouTube: NZ property market</a></li>
-    </ul>
+    <h2>What residents say</h2>
+    <p class="muted">Choose a suburb to see where its residents talk. Nothing is collected here: each link opens that site.</p>
+    <div class="tools"><label for="suburb">Suburb</label><input id="suburb" list="suburbs" value="Glendene, Auckland" autocomplete="off"><datalist id="suburbs"></datalist></div>
+    <p id="unknown" class="muted" role="status"></p>
+    <ul id="locals"></ul>
+    <p class="muted">Home buying in general: <a href="https://www.reddit.com/r/PersonalFinanceNZ/search/?q=house&amp;restrict_sr=1&amp;sort=new">r/PersonalFinanceNZ</a>, <a href="https://www.reddit.com/r/newzealand/search/?q=house%20prices&amp;restrict_sr=1&amp;sort=new">r/newzealand</a></p>
   </section>
   <section>
     <h2>More news sites</h2>
