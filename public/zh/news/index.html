@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>紐西蘭房市新聞</title>
+<meta name="description" content="紐西蘭房市新聞：官方公告和房市 podcast 的中英文摘要，以及媒體報導標題。">
+<link rel="icon" href="data:,">
+<link rel="alternate" hreflang="en" href="/en/news/">
+<link rel="alternate" hreflang="zh-Hant" href="/zh/news/">
+<link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="/news/news.css">
+<script src="/news/news.js" type="module"></script>
+</head>
+<body>
+<main>
+<header>
+  <nav class="site-nav">
+    <a href="/zh/">市場快照</a>
+    <a href="/zh/news/" aria-current="page">新聞</a>
+    <a href="/zh/homes/">找房子</a>
+    <a href="/zh/buy/">買房試算</a>
+    <a href="/zh/sales/">成交價</a>
+    <a href="/zh/rent/">租金</a>
+    <a href="/zh/crime/">各地治安</a>
+    <a href="/zh/flood/">淹水圖</a>
+    <a href="/zh/report/">驗屋報告</a>
+    <a href="/en/news/" lang="en" hreflang="en">English</a>
+  </nav>
+  <h1>紐西蘭房市新聞</h1>
+  <p>官方公告和房市 podcast，每則用兩三句話說完，另外列出媒體的房市報導標題。</p>
+  <p class="muted">摘要由 AI 撰寫，數字在原文找不到的摘要會由程式剔除。AI 仍可能誤讀，要依據某則消息做決定前，請先看原文。政府新聞稿只代表政府的說法，podcast 則是主持人的看法。</p>
+  <p id="checked" class="muted"></p>
+</header>
+
+<p id="error" role="alert" hidden>資料載入失敗，請重新整理頁面。</p>
+
+<div class="columns">
+  <section>
+    <h2>摘要</h2>
+    <div id="topics" role="group" aria-label="主題"></div>
+    <div id="news"></div>
+  </section>
+  <section>
+    <h2>媒體報導</h2>
+    <p class="muted">最近 14 天的標題，照原文列出。部分報導要訂閱才能看。</p>
+    <ul id="headlines"></ul>
+    <p id="no-headlines" class="muted" hidden>目前沒有標題。</p>
+    <button id="more" type="button" hidden></button>
+  </section>
+</div>
+
+<div class="columns">
+  <section>
+    <h2>大家在討論什麼</h2>
+    <p class="muted">這裡還沒有收集社群貼文。下面的連結會直接打開各平台的即時搜尋：</p>
+    <ul class="places">
+      <li><a href="https://www.reddit.com/r/PersonalFinanceNZ/search/?q=house&amp;restrict_sr=1&amp;sort=new">Reddit：r/PersonalFinanceNZ 談買房</a></li>
+      <li><a href="https://www.reddit.com/r/newzealand/search/?q=house%20prices&amp;restrict_sr=1&amp;sort=new">Reddit：r/newzealand 談房價</a></li>
+      <li><a href="https://bsky.app/search?q=%22house%20prices%22%20NZ">Bluesky：紐西蘭房價</a></li>
+      <li><a href="https://www.youtube.com/results?search_query=new+zealand+property+market">YouTube：紐西蘭房市</a></li>
+    </ul>
+  </section>
+  <section>
+    <h2>其他新聞網站</h2>
+    <p class="muted">這些網站的條款不允許這一頁收集內容：</p>
+    <ul class="places">
+      <li><a href="https://www.interest.co.nz/property">interest.co.nz 房地產</a></li>
+      <li><a href="https://www.oneroof.co.nz/news/new">OneRoof 新聞</a></li>
+    </ul>
+  </section>
+</div>
+
+<section>
+  <details>
+    <summary>這一頁怎麼運作</summary>
+    <div class="notes">
+      <div><h3>收錄什麼</h3><p>最近一年的公告和 podcast，以及最近 14 天的媒體標題。從 2026 年 12 月開始收集，最早回溯約四個月。不收演講稿。</p></div>
+      <div><h3>摘要怎麼檢查</h3><p>摘要裡的每個數字都必須出現在公告或節目說明裡。三次都沒通過的，只列標題和連結。這個檢查不包括用詞、人名和主題分類。podcast 的摘要根據節目的文字說明，不是錄音內容。有些政府網頁無法由程式打開，那些摘要只根據消息來源提供的簡短說明。</p></div>
+      <div><h3>媒體標題</h3><p>完全照媒體的原文列出。AI 不會讀媒體報導。</p></div>
+      <div><h3>多久更新</h3><p>每個來源大約每六小時檢查一次。</p></div>
+    </div>
+  </details>
+</section>
+
+<footer class="muted">資料來源：<a href="https://www.beehive.govt.nz/copyright">紐西蘭政府（beehive.govt.nz）</a>，Crown copyright；<a href="https://www.stats.govt.nz">Stats NZ</a>，CC BY 4.0；<a href="https://www.rbnz.govt.nz/about-our-site/terms-of-use">Reserve Bank of New Zealand</a>，資料來源及著作權人。Podcast：<a href="https://www.buzzsprout.com/839155">The NZ Property Market Podcast</a>，Cotality。NZ Herald 標題由 <a href="https://www.nzherald.co.nz">nzherald.co.nz</a> 提供，其他標題透過 <a href="https://www.gdeltproject.org">GDELT Project</a> 取得。摘要和翻譯由本站製作，未經資料來源認可。 <a href="https://github.com/yungshan629/nz-housing">程式碼</a></footer>
+</main>
+</body>
+</html>

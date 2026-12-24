@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Zealand housing news</title>
+<meta name="description" content="New Zealand housing news: official releases and a property podcast summarised in English and Chinese, and headlines from the media.">
+<link rel="icon" href="data:,">
+<link rel="alternate" hreflang="en" href="/en/news/">
+<link rel="alternate" hreflang="zh-Hant" href="/zh/news/">
+<link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="/news/news.css">
+<script src="/news/news.js" type="module"></script>
+</head>
+<body>
+<main>
+<header>
+  <nav class="site-nav">
+    <a href="/en/">Market snapshot</a>
+    <a href="/en/news/" aria-current="page">News</a>
+    <a href="/en/homes/">Find a home</a>
+    <a href="/en/buy/">Afford and buy</a>
+    <a href="/en/sales/">Sold prices</a>
+    <a href="/en/rent/">Rents</a>
+    <a href="/en/crime/">Crime by area</a>
+    <a href="/en/flood/">Flood maps</a>
+    <a href="/en/report/">Building reports</a>
+    <a href="/zh/news/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a>
+  </nav>
+  <h1>New Zealand housing news</h1>
+  <p>Official releases and a property podcast in two or three sentences each, and housing headlines from the media.</p>
+  <p class="muted">An AI writes the summaries, and a program drops any whose figures are not in the original. It can still misread, so open the original before you rely on one. Government releases present the Government’s side, and podcasts the hosts’ opinions.</p>
+  <p id="checked" class="muted"></p>
+</header>
+
+<p id="error" role="alert" hidden>The data did not load. Please refresh the page.</p>
+
+<div class="columns">
+  <section>
+    <h2>Summaries</h2>
+    <div id="topics" role="group" aria-label="Topics"></div>
+    <div id="news"></div>
+  </section>
+  <section>
+    <h2>In the media</h2>
+    <p class="muted">Headlines from the last 14 days, as published. Some stories need a subscription.</p>
+    <ul id="headlines"></ul>
+    <p id="no-headlines" class="muted" hidden>No headlines right now.</p>
+    <button id="more" type="button" hidden></button>
+  </section>
+</div>
+
+<div class="columns">
+  <section>
+    <h2>What people are saying</h2>
+    <p class="muted">Social media posts are not collected here yet. These links open a live search on each site:</p>
+    <ul class="places">
+      <li><a href="https://www.reddit.com/r/PersonalFinanceNZ/search/?q=house&amp;restrict_sr=1&amp;sort=new">Reddit: r/PersonalFinanceNZ on houses</a></li>
+      <li><a href="https://www.reddit.com/r/newzealand/search/?q=house%20prices&amp;restrict_sr=1&amp;sort=new">Reddit: r/newzealand on house prices</a></li>
+      <li><a href="https://bsky.app/search?q=%22house%20prices%22%20NZ">Bluesky: NZ house prices</a></li>
+      <li><a href="https://www.youtube.com/results?search_query=new+zealand+property+market">YouTube: NZ property market</a></li>
+    </ul>
+  </section>
+  <section>
+    <h2>More news sites</h2>
+    <p class="muted">The terms of these sites do not allow this page to collect from them:</p>
+    <ul class="places">
+      <li><a href="https://www.interest.co.nz/property">interest.co.nz property</a></li>
+      <li><a href="https://www.oneroof.co.nz/news/new">OneRoof news</a></li>
+    </ul>
+  </section>
+</div>
+
+<section>
+  <details>
+    <summary>How this page works</summary>
+    <div class="notes">
+      <div><h3>What is included</h3><p>Releases and podcast episodes from the last year, and headlines from the last 14 days. Collection began in December 2026 and reached back about four months. Speeches are left out.</p></div>
+      <div><h3>How summaries are checked</h3><p>Each figure in a summary must be in the release or the episode’s notes. If a summary fails three times, only the title and link are shown. The check does not cover wording, names or the choice of topic. The podcast is summarised from its published notes, not the recording. Some government pages cannot be opened by a program, and those summaries use only the short text in the feed.</p></div>
+      <div><h3>Headlines</h3><p>Shown exactly as the outlet wrote them. The AI does not read media stories.</p></div>
+      <div><h3>How often</h3><p>Each source is checked about every six hours.</p></div>
+    </div>
+  </details>
+</section>
+
+<footer class="muted">Sources: <a href="https://www.beehive.govt.nz/copyright">New Zealand Government (beehive.govt.nz)</a>, Crown copyright; <a href="https://www.stats.govt.nz">Stats NZ</a>, CC BY 4.0; <a href="https://www.rbnz.govt.nz/about-our-site/terms-of-use">Reserve Bank of New Zealand</a>, source and copyright owner. Podcast: <a href="https://www.buzzsprout.com/839155">The NZ Property Market Podcast</a>, Cotality. NZ Herald headlines supplied by <a href="https://www.nzherald.co.nz">nzherald.co.nz</a>; other headlines found through the <a href="https://www.gdeltproject.org">GDELT Project</a>. Summaries and translations are this site’s own and are not endorsed by the sources. <a href="https://github.com/yungshan629/nz-housing">Code</a></footer>
+</main>
+</body>
+</html>
