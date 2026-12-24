@@ -1,0 +1,32 @@
+Builder's report, 1983 split-level house
+=== 1
+FICTIONAL REPORT. This property, its owners and the inspection company do not exist.
+BUILDER'S REPORT for a prospective purchaser. 71 Fairytale Crescent, Exampleton. Prepared by Mock Inspections.
+Split-level home on a sloping section, built in 1983 with a second bathroom added downstairs. [[weathertight:high|Exterior walls are original Weatherside boards on all elevations.]] Roof is pressed metal tile. Joinery is aluminium.
+The report covers the house and items within 8 m of it. It does not cover the pool pump, the alarm or the garden shed.
+Conditions were overcast with rain clearing in the morning.
+=== 2
+Exterior findings
+North: boards tidy and painted. East: [[weathertight:high|the bottom edges of six boards have swollen and are breaking up, and a screwdriver goes straight in.]]
+South: mostly in shade, with algae that washes off.
+Roof: coating has weathered evenly and there are no leaks to report. [[roof:medium|Two tiles have lifted near the ridge on the west side and will let in wind-driven rain.]]
+Deck: framing is H3 treated timber, bolted to the house, and it felt solid. [[safety:medium|Gaps between the balusters are about 160 mm, wide enough for a small child to get through.]]
+Pool: fenced. [[safety:high|The gate does not close by itself and the latch can be reached by a young child, so the pool should not be used until this is fixed.]]
+Garden walls: low keystone walls, straight, draining well.
+=== 3
+Interior findings
+Living areas: no defects noted. Carpets are recent.
+Upstairs bathroom: retiled in 2017. Meter readings normal.
+Downstairs bathroom: [[consent:medium|the owner advised that he put this room in himself and did not involve the council.]] [[plumbing:medium|The toilet pan rocks and there is water around its base.]]
+Bedroom 4: [[moisture:high|the lower part of the wall that sits against the bank is wet to the touch, with white salts on the blockwork and mould behind the bed.]]
+Ceilings: hairline cracking at joints, common and not of concern.
+Attic: dry. Insulation is a mix of old and new and covers the whole ceiling.
+Subfloor: accessible throughout. Piles and braces are in place. Ground is dry below the upper level.
+=== 4
+Services
+Power is supplied underground. [[electrical:high|The switchboard still has ceramic fuses and one of them has scorch marks around it.]]
+Pipes are copper with a few recent plastic sections. The gas hob lit normally.
+Hot water: 2021 heat pump cylinder, working.
+Drains: [[not_checked:low|we did not put a camera through the drains.]]
+Legal: we were told that [[consent:high|the section is leasehold and the ground rent is due for review in 2028.]] Ask your lawyer to explain what that means for you.
+Overall the house is liveable as it stands. No doubt there is work to do.

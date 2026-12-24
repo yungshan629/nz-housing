@@ -1,0 +1,35 @@
+Land information memorandum, low-lying section
+=== 1
+FICTIONAL DOCUMENT. This property and this council do not exist.
+LIM report 26-0418. Council of Exampleton. Address: 103 Fabricated Drive, Exampleton. Legal description: Lot 6 DP 000000.
+The council gives this information in good faith from its records. The absence of information does not mean that there is no issue. The council does not check that buildings on the site match its records.
+Rates for the year: $4,260.15, paid in full. Water meter reading: 1,882.
+Planning zone: Mixed Housing Suburban. [[consent:low|A plan change that would allow buildings of up to three storeys on neighbouring sites has been notified, and submissions have closed.]]
+=== 2
+Natural hazards
+[[hazard:high|The whole site is within the 1 percent annual exceedance probability flood plain, and modelled flood depth at the dwelling is between 0.3 and 0.5 m.]]
+[[hazard:high|Council records show that water entered the dwelling on 27 January 2023, and a yellow placard was placed on the building. The placard was removed in May 2023.]]
+Landslide: low susceptibility.
+Liquefaction: [[hazard:medium|liquefaction damage is possible at this site, based on a district-wide assessment.]]
+Tsunami: outside all evacuation zones.
+Coastal inundation: the site is not affected under the scenarios the council has modelled.
+=== 3
+Contamination
+[[hazard:medium|The land is recorded as a former orchard, and soil may contain residues of arsenic and lead. Soil testing may be required before earthworks or a change of use.]]
+Building records
+Permit 55210, 1968: dwelling.
+Consent 0412-88, 2004: garage. Code compliance certificate issued 2005.
+Consent 1520-31, 2012: kitchen and internal alterations. Code compliance certificate issued 2013.
+[[consent:high|Certificate of acceptance application 2020 for the conversion of the garage to a minor dwelling: refused. The council considers that the garage must not be used for sleeping.]]
+Weathertight Homes Tribunal: no claim is recorded for this address.
+=== 4
+Services
+Water: connected. Wastewater: connected to the public network.
+Stormwater: [[plumbing:medium|the property drains to a soakage pit, and the council received two complaints about it overflowing in 2021 and 2023.]]
+Other notices
+[[consent:medium|A designation for a future road widening affects a strip 4 m deep along the front boundary.]]
+Food and liquor licences: none.
+Noise: no noise control notices in the past two years.
+Dog registrations are not included in a LIM.
+Fire: no open fire restrictions other than the regional rules.
+End of report.

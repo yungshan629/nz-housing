@@ -1,0 +1,33 @@
+Pre-purchase report, 2003 hillside house
+=== 1
+FICTIONAL REPORT. This property, its owners and the inspection company do not exist.
+Report for the buyer of 18 Pretence Heights, Exampleton, by Hollow Tree Home Inspections.
+A four-bedroom house of 2003 on three levels. [[weathertight:high|The walls have a smooth stucco exterior finish with no visible joints, and the roof has internal gutters.]] We enjoyed clear access to most of the building.
+[[not_checked:medium|Tenants asked us not to enter the lower level bedroom, so that room has not been seen.]]
+Our fee does not include a check of council files.
+=== 2
+Outside
+Finish: colour is even. Below the kitchen window [[weathertight:medium|we could push a thumb into the plaster, and a patch the size of a dinner plate moved.]]
+Internal gutters: [[roof:high|there is a single outlet with no overflow, and standing water about 40 mm deep was present. If the outlet blocks, water will go into the house.]]
+Windows: opened and closed without trouble.
+Driveway: steep, brushed concrete, sound.
+Bank: [[hazard:high|there are fresh tension cracks along the top of the bank about 3 m from the house, and two fence posts have tilted downhill.]] An engineer's opinion is needed.
+Pergola: free-standing, good.
+Exterior taps: working.
+=== 3
+Inside
+Kitchen: quality units, minor wear. Dishwasher ran through a cycle without leaking.
+Main bathroom: [[moisture:medium|grout is missing in the shower floor, and the meter gave 21 percent on the other side of that wall.]]
+Laundry: tidy, floor waste present.
+Stairs: [[safety:medium|the handrail stops four steps short of the bottom.]]
+Middle level: we checked 30 points along outside walls. Results ran from 9 to 14 percent, so there was nothing out of the ordinary there.
+Heating: [[insulation:low|the ducted heat pump is noisy and its filter is overdue for a clean.]]
+Smoke alarms: present on each level that we entered.
+=== 4
+Under the house and services
+Timber poles: [[structure:medium|one of the poles has a split running through its bolted connection, and a repair detail is needed from an engineer.]]
+Wiring: modern, tidy. Water: no visible leaks from pipes or fittings. Wastewater is pumped. [[plumbing:medium|The pump alarm was sounding while we were there, and the owner said it has done so for some months.]]
+Insulation: wool blend in the floor, complete.
+Comments
+Previous report: the agent told us that an earlier buyer withdrew after a building inspection. [[consent:medium|We have not been shown that report and suggest that you ask for it.]]
+Houses need care, and this one has had some.

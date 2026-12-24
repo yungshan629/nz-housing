@@ -1,0 +1,35 @@
+Land information memorandum, hillside section
+=== 1
+FICTIONAL DOCUMENT. This property and this council do not exist.
+LAND INFORMATION MEMORANDUM. Exampleton District Council. 27 Notional Rise, Exampleton. Issued under section 44A of the Local Government Official Information and Meetings Act 1987.
+This memorandum contains information that the council holds on its files. The council has not inspected the land or buildings for the purpose of this memorandum. Applicants should obtain a copy of the record of title.
+Rates: annual rates for the current year are $3,912.40. There are no arrears.
+Zoning: Residential, Single House Zone.
+=== 2
+SPECIAL FEATURES AND CHARACTERISTICS OF THE LAND
+Flooding: the council holds no record of flooding on this property, and it is outside the mapped flood plain.
+Overland flow: [[hazard:medium|An overland flow path crosses the southern boundary of the site. Fences and buildings must not block it.]]
+Land stability: [[hazard:high|The property is within an area identified as having high susceptibility to landslides. A geotechnical report will be needed for any new building work.]]
+[[hazard:high|A slip on the slope below the house was reported to the council in February 2023, and the council has no record that it was repaired.]]
+Soil contamination: the site is not listed on the register of land used for hazardous activities.
+Wind zone: very high. Exposure zone C.
+Coastal erosion: not applicable to this site.
+=== 3
+BUILDING CONSENTS
+BLD-1974-0312. Dwelling. Permit issued 1974. Code compliance certificates were not issued for permits before 1993.
+BLD-1998-1187. [[consent:high|Ground floor bedroom and bathroom, consent issued 1998. No code compliance certificate has been issued for this work.]]
+BLD-2009-2210. Heat pump and re-roof. Code compliance certificate issued 14 May 2010.
+BLD-2016-0954. [[consent:medium|Timber deck over 1.5 m high, consent issued 2016. The consent has lapsed and there is no record of a final inspection.]]
+RESOURCE CONSENTS
+LUC-2016-0077. Height in relation to boundary for the deck. Granted.
+=== 4
+DRAINAGE
+Public wastewater and stormwater pipes are available to the site. [[plumbing:medium|A public wastewater pipe runs beneath the garage, and any building over or near it needs council approval.]]
+[[plumbing:low|The council does not hold an as-built drainage plan for this property.]]
+NOTICES
+[[consent:high|A notice to fix was issued on 3 August 2022 for a retaining wall built without consent. The notice is still open.]]
+SWIMMING POOLS
+No pool is registered at this address.
+TREES
+No scheduled trees are recorded on the property.
+Enquiries about this memorandum can be made at any council service centre.

@@ -1,0 +1,23 @@
+.reader { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+#findings, #document { max-height: 720px; overflow: auto; }
+#findings { display: grid; align-content: start; gap: 8px; padding: 2px; }
+#findings h3 { margin: 12px 0 0; padding-left: 10px; border-left: 4px solid var(--mark); }
+#findings h3:first-child { margin-top: 0; }
+#findings button { display: grid; gap: 4px; width: 100%; padding: 10px 12px; font: inherit; line-height: 1.5; text-align: left; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+#findings button[aria-pressed="true"] { border-color: var(--ink); }
+#findings q { color: var(--muted); font-size: 14px; }
+#document { position: relative; padding: 16px 20px; border: 1px solid var(--line); border-radius: 8px; }
+#document p { white-space: pre-line; font-size: 15px; }
+.high { --mark: var(--up); }
+.medium { --mark: var(--series-2); }
+.low { --mark: var(--bar-all); }
+mark { color: inherit; background: color-mix(in srgb, var(--mark) 18%, transparent); border-bottom: 2px solid var(--mark); }
+mark.missed { background: none; border-bottom: 2px dashed var(--ink); }
+mark.chosen { background: color-mix(in srgb, var(--mark) 42%, transparent); }
+.results { margin-bottom: 14px; }
+#results :is(th, td):nth-child(2) { text-align: right; }
+@media (max-width: 800px) {
+  .reader { grid-template-columns: minmax(0, 1fr); }
+  #findings, #document { max-height: 60vh; }
+  #results :is(th, td) { white-space: normal; }
+}

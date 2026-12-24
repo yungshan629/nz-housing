@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI that reads a building report</title>
+<meta name="description" content="See how AI finds the risks in a New Zealand building report or LIM, with the original wording for each one.">
+<link rel="icon" href="data:,">
+<link rel="alternate" hreflang="en" href="/en/report/">
+<link rel="alternate" hreflang="zh-Hant" href="/zh/report/">
+<link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="/report/report.css">
+<script src="/report/report.js" type="module"></script>
+</head>
+<body>
+<main>
+<header>
+  <nav class="site-nav">
+    <a href="/en/">Market snapshot</a>
+    <a href="/en/homes/">Find a home</a>
+    <a href="/en/buy/">Afford and buy</a>
+    <a href="/en/rent/">Rents</a>
+    <a href="/en/crime/">Crime by area</a>
+    <a href="/en/flood/">Flood maps</a>
+    <a href="/en/report/" aria-current="page">Building reports</a>
+    <a href="/zh/report/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a>
+  </nav>
+  <h1>AI that reads a building report</h1>
+  <p>Building reports and LIMs are long, and serious problems are often worded politely. This AI lists what a buyer should notice and points to the exact words, so you can check every item yourself.</p>
+  <p class="muted">The documents here are fictional, and so are the houses. What you see is the AI’s recorded answer. The page does not take your own report yet.</p>
+</header>
+
+<p id="error" role="alert" hidden>The data did not load. Please refresh the page.</p>
+
+<section>
+  <div class="tools"><label for="sample">Example document</label><select id="sample"></select></div>
+  <p id="summary" aria-live="polite"></p>
+  <p class="muted">Choose a finding to see it in the document.</p>
+  <div class="reader">
+    <div><h2>What it found</h2><div id="findings"></div></div>
+    <div><h2>The document</h2><div id="document" tabindex="0" role="region" aria-label="The document"></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>How often is it right?</h2>
+  <p>The three test documents were new to the AI, and the problems in them were marked beforehand. Four ways of reading got the same documents.</p>
+  <div class="scroll results"><table id="results"><thead><tr><th>Reader</th><th>Most serious problems found</th><th>Serious and medium problems found</th><th>Findings that were not a problem</th></tr></thead><tbody id="accuracy"></tbody></table></div>
+  <p>This is a small test on short, clean, fictional documents. Real reports are longer and messier, so expect worse results. An AI can miss things. Read the full report and ask the inspector.</p>
+  <details>
+    <summary>How it works and what the test shows</summary>
+    <div class="notes">
+      <div><h3>Every finding has a source</h3><p>A finding is kept only if its quote is really in the document, word for word. Findings that cannot be traced are thrown away. This stops made-up quotes, but the AI can still judge a real sentence wrongly.</p></div>
+      <div><h3>Known building types</h3><p>An earlier test with five other documents showed that the AI skipped plaster cladding when a report only described it. So a short fixed list now adds building types with a known history of problems, based on <a href="https://www.consumerprotection.govt.nz/help-product-service/buying-or-renting-a-house/building-reports-red-flags">Consumer Protection’s red flags</a>. The table includes that list for the three AI models.</p></div>
+      <div><h3>The weak point</h3><p>The AI finds problems better than it ranks them. In the test, its three levels matched the marked ones about two times in three, so read the medium group too.</p></div>
+      <div><h3>The model</h3><p>gpt-oss-120b is an open model that runs on Cloudflare. We chose it because, together with the fixed list, it missed no serious problem in this test. A smaller model, Mistral, did equally well here at about a third of the computing.</p></div>
+      <div><h3>Who wrote the test</h3><p>The documents and their answers were written by an AI assistant while building this site. No building inspector has checked them.</p></div>
+      <div><h3>Advice</h3><p>This is general information, not building or legal advice.</p></div>
+    </div>
+  </details>
+</section>
+
+<footer class="muted">All documents, houses, companies and councils in the examples are fictional. <a href="https://github.com/yungshan629/nz-housing">Code and test</a></footer>
+</main>
+</body>
+</html>

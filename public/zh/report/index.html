@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>讓 AI 讀驗屋報告</title>
+<meta name="description" content="看 AI 怎麼從紐西蘭的驗屋報告或 LIM 找出風險，每一項都附上原文。">
+<link rel="icon" href="data:,">
+<link rel="alternate" hreflang="en" href="/en/report/">
+<link rel="alternate" hreflang="zh-Hant" href="/zh/report/">
+<link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="/report/report.css">
+<script src="/report/report.js" type="module"></script>
+</head>
+<body>
+<main>
+<header>
+  <nav class="site-nav">
+    <a href="/zh/">市場快照</a>
+    <a href="/zh/homes/">找房子</a>
+    <a href="/zh/buy/">買房試算</a>
+    <a href="/zh/rent/">租金</a>
+    <a href="/zh/crime/">各地治安</a>
+    <a href="/zh/flood/">淹水圖</a>
+    <a href="/zh/report/" aria-current="page">驗屋報告</a>
+    <a href="/en/report/" lang="en" hreflang="en">English</a>
+  </nav>
+  <h1>讓 AI 讀驗屋報告</h1>
+  <p>驗屋報告和 LIM（市議會的土地資料報告）很長，嚴重的問題又常寫得很客氣。AI 會列出買家該注意的地方，並指出原文在哪裡，每一項你都可以自己核對。</p>
+  <p class="muted">這裡的文件和房子都是虛構的，畫面上是 AI 事先讀完的結果。目前還不能上傳自己的報告。</p>
+</header>
+
+<p id="error" role="alert" hidden>資料載入失敗，請重新整理頁面。</p>
+
+<section>
+  <div class="tools"><label for="sample">範例文件</label><select id="sample"></select></div>
+  <p id="summary" aria-live="polite"></p>
+  <p class="muted">點一項，就會在原文裡標出來。</p>
+  <div class="reader">
+    <div><h2>找到什麼</h2><div id="findings"></div></div>
+    <div><h2>原文</h2><div id="document" tabindex="0" role="region" aria-label="原文"></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>準不準？</h2>
+  <p>測試用的三份文件是模型沒看過的，裡面的問題事先標好，再和結果比對。四種讀法讀的是同樣的文件。</p>
+  <div class="scroll results"><table id="results"><thead><tr><th>讀法</th><th>找到最嚴重的問題</th><th>找到嚴重和中等的問題</th><th>其實不是問題的</th></tr></thead><tbody id="accuracy"></tbody></table></div>
+  <p>這只是小規模測試，用的是簡短、整齊的虛構文件。真的報告更長也更亂，結果應該會比較差。AI 會漏掉東西，請讀完整份報告，有疑問就問驗屋師。</p>
+  <details>
+    <summary>怎麼做的、測試說明了什麼</summary>
+    <div class="notes">
+      <div><h3>每一項都有出處</h3><p>引用的句子必須一字不差出現在文件裡，才會留下，找不到出處的一律丟掉。這樣可以擋掉編造的引文，但 AI 還是可能誤解真的句子。</p></div>
+      <div><h3>已知問題清單</h3><p>之前用另外五份文件測試時，報告如果只是描述灰泥外牆，沒說有問題，AI 就會跳過。所以現在另外加上一份固定的清單，補上過去常出問題的建材，依據是<a href="https://www.consumerprotection.govt.nz/help-product-service/buying-or-renting-a-house/building-reports-red-flags">紐西蘭消費者保護局列出的警訊</a>。表中三個 AI 模型的結果都包含這份清單。</p></div>
+      <div><h3>弱點</h3><p>AI 找問題比排輕重拿手。測試中，三個等級和標好的答案大約三次有兩次相同，所以中等的項目也要看。</p></div>
+      <div><h3>用哪個模型</h3><p>gpt-oss-120b 是在 Cloudflare 上執行的開放模型。選它是因為這次測試裡，加上固定清單後，最嚴重的問題一項都沒漏。較小的 Mistral 這次表現一樣好，運算量大約只要三分之一。</p></div>
+      <div><h3>題目是誰出的</h3><p>文件和答案是製作本站時由另一個 AI 助理寫的，還沒有請驗屋師檢查過。</p></div>
+      <div><h3>請注意</h3><p>這是一般資訊，不是建築或法律建議。</p></div>
+    </div>
+  </details>
+</section>
+
+<footer class="muted">範例中的文件、房子、公司和市議會都是虛構的。 <a href="https://github.com/yungshan629/nz-housing">程式碼和測試</a></footer>
+</main>
+</body>
+</html>

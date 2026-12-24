@@ -8,6 +8,7 @@ New Zealand housing research for home buyers, built on public data.
 - **Rents**: average weekly rent for new tenancies in the same areas, and rent by number of bedrooms up to September 2024, when the bedroom records stop being reliable.
 - **Crime by area**: reported crime across New Zealand's 66 cities and districts, Auckland's 21 local boards and 1,871 small areas.
 - **Flood maps**: the flood layers of 11 councils whose licence allows it, with the share of land around homes they cover for each small area, and links to the official maps everywhere else.
+- **Building reports**: an AI reads building reports and LIMs, lists what a buyer should notice and points to the original wording. The page shows recorded answers for fictional documents.
 
 The site is in English and Traditional Chinese. The pages remember the city or district a visitor chose. More pages (landslide risk, area pages) will follow.
 
@@ -127,6 +128,14 @@ Afford and buy:
 - Price and rent growth start at 2% a year, an assumption that visitors can change, not a forecast.
 - Low-deposit fees, break fees, body corporate fees and tax on gains are left out.
 - General information, not financial advice.
+
+Building reports:
+
+- `public/report/read.js` holds the instructions for the model and the checks on its answer: a finding stays only if its quote is in the document word for word. `public/report/known.js` adds building types with a known history of problems, which models pass over when a report only describes them.
+- `evals/report/` measures it on 11 fictional documents with labelled problems: `tune/` was used while writing the instructions, `test/` for a first measurement that led to `known.js` and to reading damaged answers, and `final/` once, after everything was fixed. An AI assistant wrote the documents and labels; no building inspector has checked them.
+- `node evals/report/report.js final --detail` scores the saved answers and lists every miss and false alarm. `node evals/report/run.js final gpt-oss-120b-low` asks a model again (needs a Cloudflare Workers AI token), and `node evals/report/build.js` rebuilds the page's data.
+- On `final/`, gpt-oss-120b with the list found 13 of 13 serious problems and 26 of 28 serious or medium ones, with 2 false alarms in 30 findings. A word search found 4 and 7, with 13 false alarms in 21. Without the list the model found 24 of the 28. Real reports are longer and messier, and have not been tested.
+- Never add a real report to this repository.
 
 ## Data sources
 
