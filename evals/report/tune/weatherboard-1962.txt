@@ -1,0 +1,34 @@
+Pre-purchase inspection, 1962 weatherboard house
+=== 1
+FICTIONAL REPORT. This property, its owners and the inspection company do not exist.
+Pre-purchase property inspection. 14 Sample Street, Exampleton, Auckland. Inspected by Made-Up Building Inspections Ltd on a fine day, 17 degrees, light wind. The house was occupied and furnished.
+Description: single-level dwelling built about 1962, with timber weatherboard cladding, a concrete tile roof, timber windows, timber floors on concrete piles, and a carport added later.
+Scope. This is a visual, non-invasive inspection carried out in line with NZS 4306:2005. We do not move furniture, lift floor coverings or cut into linings. Defects such as decay or leaks may exist in concealed areas. This report is not a guarantee that the building is free of defects.
+[[not_checked:medium|The subfloor could be viewed from the access hatch only. The rear half, under the bathroom and laundry, was not inspected because the clearance was less than 400 mm.]]
+[[not_checked:low|The roof space above the lounge was not entered because insulation covers the ceiling joists.]]
+=== 2
+Exterior
+Weatherboards: generally in fair condition for their age. [[weathertight:low|Paint is flaking on the north wall and the house will need repainting within the next two years.]] No cracked boards were seen on the south and east walls.
+[[timber:medium|The bottom two weatherboards beside the laundry door are soft when probed and show decay over a length of about 1.2 m. They need to be replaced and the framing behind them checked at the same time.]]
+Windows: timber joinery, original. Sashes that were tested opened and closed. [[weathertight:medium|Putty has failed and the lower rail of the bathroom window has gaps that let water in.]]
+Roof: concrete tiles, viewed from a ladder at the gutter line. The roof line is straight. [[roof:medium|Several ridge tiles are loose and the mortar bedding has broken away along most of the main ridge, so it should be re-bedded and pointed.]] [[roof:low|Gutters hold leaves and moss and need cleaning.]]
+Chimney: removed below the roof line, no opening visible.
+=== 3
+Subfloor and structure
+Piles viewed from the hatch are concrete and appear upright. [[structure:medium|Two of the visible piles have no wire or bolt connection to the bearers, which leaves the house more exposed in an earthquake.]]
+Ground under the house was dry on the day. [[moisture:low|There is no polythene ground cover, and one is recommended to limit rising damp.]]
+[[timber:low|Old borer flight holes were noted in the floorboards near the hatch. No fresh dust was seen and the holes look inactive.]]
+No evidence of rot was found in the bearers and joists that could be seen.
+Interior
+Moisture readings were taken with a non-invasive meter at windows, skirtings and wet areas. Readings of 10 to 14 percent were recorded in the bedrooms, lounge and kitchen, which is within the normal range.
+[[moisture:high|Readings of 28 to 35 percent were recorded at the wall lining behind the shower, and the skirting there is swollen. Water is likely to be getting behind the lining.]]
+Ceilings and walls: minor hairline cracks consistent with age. No sagging was noted.
+=== 4
+Services
+Electrical: the switchboard has been upgraded with circuit breakers. [[electrical:high|Original rubber-insulated wiring is still connected to the lounge and hall lights. The insulation is brittle, and a registered electrician should inspect it before the lights are used again.]]
+Plumbing: water pipes that could be seen are copper. Water pressure was adequate at all taps. [[plumbing:low|The hot water cylinder is dated 1994 and is past its typical life, so allow for a new one.]]
+Hazardous materials: [[asbestos:medium|The textured ceiling in the lounge and hall is of a type and age that may contain asbestos. It should be sampled by a laboratory before it is sanded, drilled or removed.]]
+Heating and insulation: a heat pump in the lounge worked when tested. Ceiling insulation is about 100 mm of fibreglass. [[insulation:medium|There is no underfloor insulation in the part of the subfloor that was visible.]]
+Smoke alarms: present in the hall and tested, working.
+General advice: all homes need regular maintenance. We recommend that gutters are cleaned every year, that exterior timber is washed and painted on schedule, and that a plumber checks the hot water system every five years.
+Summary: the house is in average condition for its age. The matters we would attend to first are the bathroom wall, the old lighting wiring and the ridge tiles.

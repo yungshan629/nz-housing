@@ -1,0 +1,38 @@
+Building report, 2001 plaster townhouse
+=== 1
+FICTIONAL REPORT. This property, its owners and the inspection company do not exist.
+BUILDING REPORT. Unit 3, 8 Placeholder Lane, Exampleton. Prepared by Imaginary Homecheck Ltd.
+Year built: 2001. Levels: two. Construction: timber frame on a concrete slab. Cladding: textured plaster over fibre-cement sheet. Roof: long-run steel, low pitch, behind parapets.
+Weather: showers in the previous 24 hours.
+Report key: S = satisfactory, M = maintenance, D = defect, N = not sighted.
+Limitations: our inspectors look at what can be reasonably seen. We accept no liability for faults that are hidden. Moisture meters indicate relative dampness only.
+=== 2
+EXTERIOR
+Cladding, all walls. D. [[weathertight:high|The plaster cladding is fixed directly to the framing with no drained cavity, on a two-storey house with parapets and almost no eaves. Homes of this age and design are known to be at high risk of leaking.]]
+Cladding, west wall. D. [[weathertight:high|Diagonal cracks run from two corners of the upper bedroom window, and the plaster sounds hollow below the sill.]]
+Cladding, ground clearance. D. [[weathertight:medium|Paving has been laid up to the plaster along the courtyard, so the cladding has no clearance from the ground.]]
+Joinery. S. Aluminium windows, single glazed. Operated freely.
+Parapets. D. [[weathertight:high|The tops of the parapets are flat and have no metal cap flashing.]]
+Roof. N. [[not_checked:medium|The roof could not be sighted. It was wet and there is no safe access behind the parapets.]]
+Deck off the main bedroom. D. [[moisture:high|The tiled deck sits above the living room, and there is a brown stain about 600 mm wide on the living room ceiling directly below it.]]
+Balustrade. D. [[weathertight:medium|The handrail is fixed through the top of the plaster balustrade wall and the fixings are not sealed.]]
+Fencing. S.
+=== 3
+INTERIOR
+Lounge. See ceiling stain above. Otherwise S.
+Kitchen. S. Bench and cabinets are sound. Rangehood is vented outside.
+Main bedroom. D. [[moisture:high|The meter showed 40 percent at the skirting to the right of the deck door, against 12 percent on the inside walls.]]
+Bedroom 2. S. Readings 11 to 13 percent.
+Bathroom. M. [[moisture:low|Silicone around the bath is mouldy and should be replaced.]] Extractor fan worked.
+Garage. S. The slab has fine shrinkage cracks under 1 mm, which are normal in a floor of this age and are not a structural concern.
+Smoke alarms. D. [[safety:medium|No smoke alarm was found on the upper level.]]
+Hot water. S. Gas unit, 2017.
+Switchboard. S. RCD protection fitted.
+=== 4
+ADDITIONAL COMMENTS
+The vendor told us that the west wall was repainted last year. [[consent:medium|The vendor also said that the wall between the kitchen and dining room was removed in 2015, and we were not shown a building consent for that work.]]
+We saw no sign of borer. Insulation could not be confirmed in the walls, which is usual for this type of inspection.
+RECOMMENDATIONS
+[[weathertight:high|Do not go unconditional until a weathertightness specialist has carried out invasive moisture testing of the framing.]]
+Ask the body corporate for its minutes and long-term maintenance plan. [[consent:medium|The body corporate minutes for 2024 refer to a proposed recladding levy, and the amount had not been set at the time of writing.]]
+A building report is a snapshot of the property on the day and should be read together with the LIM.

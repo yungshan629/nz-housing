@@ -1,0 +1,30 @@
+Building report, 2019 terraced house
+=== 1
+FICTIONAL REPORT. This property, its owners and the inspection company do not exist.
+Unit 11, 60 Hypothetical Avenue, Exampleton. Inspected for the purchaser by Nowhere Building Consultants.
+Two-bedroom terraced house over two levels, completed in 2019. Concrete slab, treated timber framing, brick and vertical timber cladding over a drained cavity, long-run steel roof with 450 mm eaves at the front and rear. Code compliance certificate issued in November 2019 and sighted by us.
+General: buildings can develop leaks at any time if sealants and flashings are not maintained. Owners should budget for upkeep. Asbestos was not used in new homes of this period.
+=== 2
+Exterior envelope
+Brick veneer: no cracking. Weep holes clear. Timber cladding: sound, stain coating in good order. [[weathertight:low|The sealant around the front meter box has shrunk and should be redone.]]
+Windows: double-glazed aluminium, all operate, head flashings fitted.
+Roof: inspected with a pole camera. No rust, dents or loose fixings. Gutters clear.
+Site: paths fall away from the building. Ground clearance is at least 150 mm around the unit. No ponding was seen even though it had rained the night before.
+Retaining: a timber retaining wall under 1 m at the rear is upright and drained.
+[[safety:medium|One pane of the glass balustrade on the upper balcony is loose in its clamps and must be fixed before the balcony is used.]]
+=== 3
+Interior
+Moisture scan: 48 points checked with a non-invasive meter. All were between 8 and 13 percent. No staining, swelling, mould or musty odour was noted in any room.
+Bathroom and ensuite: extractor fans vent outside. [[plumbing:low|The ensuite basin drains slowly, most likely because of a partial blockage.]]
+Kitchen: appliances worked. No leaks at the sink or dishwasher.
+Floors: level within 5 mm. Doors and wardrobes align.
+Smoke alarms: one on each level, tested.
+Electrical: switchboard with RCDs, no visible faults. Heat pump on each level, serviced 2025.
+Insulation: ceiling insulation sighted from the hatch at about 200 mm. Wall insulation cannot be seen, and the consent documents specify it.
+=== 4
+Shared areas and records
+The body corporate levy is $4,150 a year. The long-term maintenance plan was not part of our brief. [[consent:low|We were not given the body corporate minutes, and we suggest you ask for the last three years.]]
+[[not_checked:low|The shared drain and the underground water tank were outside our scope and were not checked.]]
+Conclusion
+The house is in good condition and above average compared with others of its age. We found no significant structural defects, no evidence of weathertightness failure and no signs of pest damage. The balcony glass is the only item that needs prompt attention.
+This report is valid for the client only and must not be passed on without our agreement.

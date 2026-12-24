@@ -1,0 +1,33 @@
+Property condition report, 1995 plaster house
+=== 1
+FICTIONAL REPORT. This property, its owners and the inspection company do not exist.
+Property condition report commissioned by the vendor. 9 Makebelieve Terrace, Exampleton. Reporter: Unreal Estate Inspections.
+Standalone three-bedroom house from 1995. [[weathertight:high|Exterior walls are a solid plaster finish over polystyrene sheets, fixed straight to the studs.]] The roof is clay tile at a good pitch with 600 mm eaves over most walls.
+[[not_checked:medium|Moisture testing was not part of the instructions for this report and none was done.]]
+We prepared this report for the vendor. Any buyer who relies on it does so at their own risk and may wish to arrange a separate inspection.
+=== 2
+Outside observations
+The house presents well from the road. Paint is fresh. [[weathertight:medium|Some patch repairs to the plaster can be made out beneath the new paint around the garage lintel and at the base of the chimney.]]
+Tiles are in good order, with a few replaced over the years.
+[[weathertight:high|A pergola has been bolted through the north wall cladding, and staining runs down the wall below three of the bolts.]]
+Joinery is original aluminium. Handles and stays work.
+The retaining wall along the west boundary is about 1.8 m high. [[structure:high|It has rotated outward and its top is roughly 150 mm out of plumb, close to the neighbour's garage.]]
+Lawns and paths are neat. The clothesline is new.
+=== 3
+Inside observations
+Entry and lounge: warm and light. New carpet throughout.
+Dining: [[moisture:high|there is a slight musty smell in the corner by the north wall, and the carpet gripper there is rusty.]]
+Kitchen: tidy, with 2010 appliances. The tap is stiff.
+Bedrooms: good size with built-in wardrobes. A small patch of ceiling in bedroom 2 was repaired after a tile slipped in 2018, and it has stayed dry since then.
+Bathroom: original but clean. [[plumbing:medium|A leak from the shower tray was repaired with sealant from above, which is a temporary fix.]]
+Garage: single, internal access, automatic door reverses correctly.
+Ceiling space: [[insulation:medium|the insulation is thin and has gaps, and about a quarter of the area has none.]]
+=== 4
+Services and paperwork
+Power: circuit breakers, no RCDs. [[electrical:medium|Two outlets in the kitchen were warm to the touch while nothing large was running.]]
+Water: mains pressure cylinder from 2011, no leaks.
+Gas: [[safety:high|we noticed a smell of gas near the outdoor califont. The supply should be turned off until a licensed gasfitter has checked it.]]
+Drainage: gully traps clear.
+Council file: [[consent:medium|the vendor supplied plans that show a storage room where the rumpus room and its window now are.]]
+Closing remarks
+This is a comfortable family home in a popular street. As with any plaster house, regular washing and painting will keep it looking its best.

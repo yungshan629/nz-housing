@@ -1,0 +1,29 @@
+Pre-purchase inspection, 1915 villa
+=== 1
+FICTIONAL REPORT. This property, its owners and the inspection company do not exist.
+Property: 42 Storybook Road, Exampleton. Type: bay villa, about 1915, relined and extended. Report by Fable and Sons Building Surveyors.
+The purpose of the inspection is to identify significant defects that can be seen on the day. It is not a full schedule of every minor fault. No opening up was done.
+Weather: dry for the past two weeks. Readers should bear in mind that leaks may not show after a dry spell.
+[[not_checked:low|A locked cupboard under the stairs was not opened.]]
+=== 2
+Roof: corrugated steel, painted. [[roof:high|Rust has gone right through the sheets at the valley above the kitchen, and daylight can be seen from the roof space. This section needs replacing now.]] The remaining sheets have surface rust only at the laps and should last some years with paint.
+Chimneys: two remain. [[structure:high|The rear brick chimney leans noticeably and has open mortar joints above the roof. It could fall in an earthquake and should be taken down or braced.]] The front chimney was rebuilt and strapped in 2012, and paperwork was sighted.
+Guttering: PVC, replaced recently, falls are correct.
+Spouting on the lean-to: [[plumbing:low|one downpipe discharges onto the ground rather than into the stormwater drain.]]
+Walls: rusticated weatherboards. The street side was repainted in 2023. [[timber:medium|There is decay in the sill and lower facings of the bay window that filler has been used to hide.]]
+Paint: [[asbestos:medium|paint layers from before 1980 are likely to contain lead, so test before any sanding and keep children away from flaking areas.]]
+=== 3
+Foundations: a mix of original puriri blocks and newer concrete piles. [[structure:medium|About a third of the original blocks have sunk or rotted at ground level, and floors in the hall and front bedroom are out of level by up to 45 mm. Allow for partial re-piling.]]
+[[timber:high|Active borer was found in the joists and flooring under the front two rooms, with fresh dust on the ground, and two joists crumble when pressed with a screwdriver.]]
+The bearers under the 1990s extension are treated pine and were in good condition.
+Underfloor insulation: polyester blankets, installed 2020, well fitted.
+Ground: dry, well ventilated.
+=== 4
+Interior: high ceilings with board and batten. Linings are plasterboard over the original scrim in most rooms. [[electrical:medium|Scrim and sarking remain behind the wall linings of the hall, which adds to the risk of fire spreading, and insurers often ask about it.]]
+Electrical: rewired in 2020, certificate of compliance sighted for the main house. [[electrical:medium|The sleepout is fed by an extension lead run through the garden, which is not a safe or permanent supply.]]
+Bathroom: tiled shower, 2019. Readings around the shower and basin were normal and no tiles were loose.
+Kitchen: older units, serviceable. No leaks under the sink.
+Laundry: [[moisture:medium|the wall behind the washing machine read 24 percent and the lining is soft near the tap.]]
+Alterations: [[consent:medium|The sleepout has a kitchenette and shower. The vendor could not say whether council consent was obtained, so check the property file.]]
+Heating: open fire, not in use, and one heat pump. Hot water is by an electric cylinder dated 2020.
+Our overall view is that the house has character and has had money spent on it, although not always in the places that matter most.

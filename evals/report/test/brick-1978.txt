@@ -1,0 +1,31 @@
+House inspection report, 1978 brick and tile
+=== 1
+FICTIONAL REPORT. This property, its owners and the inspection company do not exist.
+Residential property inspection. 5 Invented Close, Exampleton. Client: the buyer named in the booking. Inspector: Pretend Property Reports.
+The home is a three-bedroom brick veneer house on a concrete perimeter foundation, built in 1978. The roof is concrete tile. Aluminium windows replaced the originals in about 2005.
+How to read this report: we describe what we saw, where we saw it and what we suggest. We do not comment on compliance with the Building Code, on title matters or on value.
+Please note that [[not_checked:medium|the garage was full of stored goods and its walls, floor and rear door could not be examined.]]
+The inspection took two hours. The vendor was home and answered questions.
+=== 2
+Outside
+Brickwork is mostly tidy. [[structure:high|At the south-east corner there is a stepped crack through the mortar and several bricks, up to 8 mm wide, and the corner of the foundation has dropped. A structural engineer should assess this before you commit to buying.]]
+Elsewhere the mortar joints are sound, and we saw no other cracks wider than a hairline.
+[[moisture:medium|Garden soil has been built up over the vents in the south wall, so air cannot move under the house.]]
+The tiles are weathered but intact. Flashings around the vent pipes look sound. [[roof:low|Lichen growth is heavy on the south side and a clean would extend the life of the tiles.]]
+The front steps are solid. [[safety:medium|The rear deck is 1.3 m above the ground and has no barrier along its eastern side.]]
+The driveway has settled a little near the letterbox, which is cosmetic.
+=== 3
+Under the house
+Access was good and we crawled the full area. The timber framing was dry and firm wherever we probed it, with no borer or decay.
+[[plumbing:high|The water supply pipes are black polybutylene from the original build. This type of pipe is known to split without warning, and some insurers will not cover the damage.]]
+[[plumbing:medium|The bath waste is dripping at a joint, and the soil below it is wet.]]
+Foil insulation: [[electrical:medium|foil has been stapled to the underside of the floor joists. Disturbing it near live cables can cause an electric shock, so turn off the power at the mains before anyone goes under the floor.]]
+=== 4
+Inside
+Rooms are clean and well presented. Doors latch properly, except in bedroom 3, where [[structure:medium|the door binds and the floor slopes about 20 mm towards the south-east corner over the length of the room.]]
+Moisture meter readings were between 9 and 15 throughout, including around the shower. We regard anything under 18 as normal.
+The kitchen was replaced in 2014 and is in good order. All hobs and the oven heated.
+Fixed heating is a wood burner in the lounge. [[safety:low|The flue has not been swept recently, so have it cleaned before winter.]]
+Ceiling insulation is in place and is about 150 mm thick. [[moisture:medium|The bathroom has no extractor fan, and there is mould on the ceiling above the shower.]]
+Wiring that we could see is plastic-sheathed cable in good condition. The switchboard was labelled and tidy.
+In short, this is an honest house that has been looked after, but the foundation and the pipework should be priced before you make a decision.
