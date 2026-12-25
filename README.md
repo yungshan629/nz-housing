@@ -91,6 +91,7 @@ Terms, checked in December 2026. Check them again before adding a source:
 | Stats NZ | Summary | CC BY 4.0 |
 | Reserve Bank | Summary | Reuse with acknowledgement; automated access allowed with its User-Agent format |
 | The NZ Property Market Podcast | Summary of its published notes | Public podcast feed; own words, with a link |
+| BNZ Property Pulse | Short summary in our own words, updated by hand in both `news/index.html` files | Copyright BNZ. Its site refuses programs (403), so nothing collects it automatically |
 | NZ Herald | Headline and link | Its RSS licence allows unchanged headlines with links; no AI use |
 | RNZ | Not collected | Its feeds are for personal use and may not be used on other sites |
 | beehive.govt.nz | Not collected | Free to reuse, but its bot check refuses the Worker, and nothing tries to get around that |
