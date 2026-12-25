@@ -122,8 +122,8 @@ export function forecastsAsFact(summary, source) {
 const FOREIGN = /同意書|同意數|儲備銀行|季度性|季度/g;
 
 /** Words with one plain equivalent in Taiwan are put right here, which costs no rewrite. */
-const TAIWAN = { 通脹: '通膨', 加息: '升息', 減息: '降息', 市場份額: '市占率', 紐西蘭元: '紐幣', 新西蘭: '紐西蘭', 惠靈頓: '威靈頓', 按揭: '房貸', 播客: 'podcast', 金融系統: '金融體系', 建房同意: '建築許可', 建屋同意: '建築許可', 新建房屋同意: '新屋建築許可', RBNZ: '央行', 官方現金利率: 'OCR' };
-const inTaiwan = text => typeof text === 'string' ? text.replace(new RegExp(Object.keys(TAIWAN).join('|'), 'g'), word => TAIWAN[word]).replace(/OCR ?[（(]OCR[)）]/g, 'OCR') : text;
+const TAIWAN = { 排屋: '連棟住宅', 通脹: '通膨', 加息: '升息', 減息: '降息', 市場份額: '市占率', 紐西蘭元: '紐幣', 新西蘭: '紐西蘭', 惠靈頓: '威靈頓', 按揭: '房貸', 播客: 'podcast', 金融系統: '金融體系', 建房同意: '建築許可', 建屋同意: '建築許可', 新建房屋同意: '新屋建築許可', RBNZ: '央行', 官方現金利率: 'OCR' };
+const inTaiwan = text => typeof text === 'string' ? text.replace(new RegExp(Object.keys(TAIWAN).join('|'), 'g'), word => TAIWAN[word]).replace(/OCR ?[（(]OCR[)）]/g, 'OCR').replace(/(?<![A-Za-z0-9]) ?央行 (?=\p{Script=Han})/gu, '央行') : text;
 
 /** The model's answer as { found } if it can be used, or { problems } to send back to it. */
 export function readAnswer(answer, source) {
