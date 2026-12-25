@@ -10,5 +10,6 @@
   "ai": { "binding": "AI" },
   "triggers": { "crons": ["*/5 * * * *"] },
   // The private area stays closed until both are set: the Access team's address and the application's audience tag.
-  "vars": { "ACCESS_ISSUER": "", "ACCESS_AUD": "" }
+  // POSTS_KEY is the public half of the key that signs neighbourhood posts (pipeline/local/send.mjs). Empty refuses all.
+  "vars": { "ACCESS_ISSUER": "", "ACCESS_AUD": "", "POSTS_KEY": "" }
 }

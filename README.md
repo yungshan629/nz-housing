@@ -81,6 +81,14 @@ A scheduled run every five minutes checks the source that is due, each about eve
 - Raise `VERSION` in `worker/news.js` to have every summary written again.
 - Media headlines are stored unchanged for 14 days, with the outlet's name and a link. Media text is never fetched, and nothing from the media goes to the model.
 
+Neighbourhood posts share the board with the news (`worker/posts.js`). A job on the owner's computer collects them and runs `pipeline/local/send.mjs`, which signs the list and posts it to `/news/posts`; the site holds only the public key (`POSTS_KEY`). Each item has:
+
+- `kind`: `community` for a resident's post, `news` for a media story (headline and link only; stories of one event are grouped).
+- `source` (such as Reddit, or the outlet), `city`, `suburb` if the item names one, `published_at` (ISO), `url` and `title`.
+- `excerpt`: for a post, its text and a few useful comments without usernames, up to 1,200 characters. It goes to the model and is never published.
+
+The model drops posts that say nothing about living in the area or that are about one person or household, and summarises the rest in both languages: at most 30 a day, so that the free allowance also covers the news. Posts older than 60 days disappear.
+
 The suburb list comes from the home finder's address files: `python -m pipeline.suburbs`.
 
 Terms, checked in December 2026. Check them again before adding a source:
@@ -97,7 +105,7 @@ Terms, checked in December 2026. Check them again before adding a source:
 | beehive.govt.nz | Not collected | Free to reuse, but its bot check refuses the Worker, and nothing tries to get around that |
 | GDELT news index | Not collected | Free to reuse, but it refused nearly every request |
 | interest.co.nz, OneRoof, The Spinoff | Not collected | Their terms forbid it |
-| Facebook, Reddit, Neighbourly, X | Links only, by suburb (`public/news/locals.js`) | Facebook has no API for groups, Reddit is closing its public API (no new requests since 31 October 2026), and X charges for each post read |
+| Facebook, Reddit, Neighbourly, X | Links by suburb (`public/news/locals.js`); posts arrive only through the owner's own collection | Facebook has no API for groups, Reddit is closing its public API (no new requests since 31 October 2026), and X charges for each post read |
 
 ## The private area
 

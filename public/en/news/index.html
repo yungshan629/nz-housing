@@ -28,8 +28,8 @@
     <a href="/zh/news/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a>
   </nav>
   <h1>New Zealand housing news</h1>
-  <p>Official releases and a property podcast in two or three sentences each, and housing headlines from the media.</p>
-  <p class="muted">An AI writes the summaries, and a program drops any whose figures are not in the original. It can still misread, so open the original before you rely on one. Government releases present the Government’s side, and podcasts the hosts’ opinions.</p>
+  <p>Official releases, a property podcast and neighbourhood posts in a few sentences each, and housing headlines from the media.</p>
+  <p class="muted">An AI writes the summaries, and a program drops any whose figures are not in the original. It can still misread, so open the original before you rely on one. Government releases present the Government’s side, podcasts the hosts’ opinions, and posts what single residents say.</p>
   <p id="checked" class="muted"></p>
 </header>
 
@@ -50,8 +50,9 @@
 
 <div class="columns">
   <section>
-    <h2>Summaries</h2>
+    <h2>News and neighbourhoods</h2>
     <div id="topics" role="group" aria-label="Topics"></div>
+    <div id="cities" class="tools" hidden><label for="city">City</label><select id="city"></select></div>
     <div id="news"></div>
   </section>
   <section>
@@ -65,8 +66,8 @@
 
 <div class="columns">
   <section>
-    <h2>What residents say</h2>
-    <p class="muted">Choose a suburb to see where its residents talk. Nothing is collected here: each link opens that site.</p>
+    <h2>See for yourself what residents say</h2>
+    <p class="muted">Choose a suburb to see where its residents talk. Each link opens that site.</p>
     <div class="tools"><label for="suburb">Suburb</label><input id="suburb" list="suburbs" value="Glendene, Auckland" autocomplete="off"><datalist id="suburbs"></datalist></div>
     <p id="unknown" class="muted" role="status"></p>
     <ul id="locals"></ul>

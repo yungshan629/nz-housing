@@ -3,7 +3,8 @@
  *
  *   /my/en/, /my/zh/  the home finder, with the owner's homes from D1 instead of the browser's
  *   /my/api/          reads and saves them
- *   /news/items.json  the summarised housing news, which `scheduled` collects
+ *   /news/items.json  the summarised housing news and neighbourhood posts
+ *   /news/posts       receives neighbourhood posts from the owner's computer
  *   email             listing alerts forwarded to the site's own address
  */
 import PostalMime from 'postal-mime';
@@ -11,6 +12,7 @@ import { createScorer } from '../public/homes/score.js';
 import { signedIn } from './access.js';
 import { forwardingRequest, linesOf, readListings, senderOf } from './alerts.js';
 import { newsResponse, update } from './news.js';
+import { localItems, receive, summarisePosts } from './posts.js';
 import { addListing, logEmail, open, readAll, removeHome, saveHome, saveSettings } from './store.js';
 
 const PRIVATE = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' };
@@ -43,7 +45,8 @@ async function locate(scorer, { address, place }) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === '/news/items.json' && env.NEWS) return newsResponse(env);
+    if (url.pathname === '/news/items.json' && env.NEWS) return newsResponse(env, await localItems(env));
+    if (url.pathname === '/news/posts' && request.method === 'POST' && env.NEWS) return receive(request, env);
     if (!/^\/my(\/|$)/.test(url.pathname)) return env.ASSETS.fetch(request); // an address with no page: 404
     if (!await signedIn(request, env)) return new Response('Sign-in required', { status: 403, headers: PRIVATE });
     if (!env.DB) return new Response('The database is not set up', { status: 503, headers: PRIVATE });
@@ -57,6 +60,7 @@ export default {
 
   async scheduled(event, env) {
     await update(env);
+    await summarisePosts(env);
   },
 
   async email(message, env) {

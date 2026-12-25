@@ -4,18 +4,20 @@ import { STRINGS } from './strings.js';
 
 const TEXT = STRINGS[language];
 const HEADLINES = 15;
-let items, headlines, chosen = null;
+let items, headlines, chosen = null, city = '';
 
 function article(item) {
   const translated = language === 'zh' && item.titleZh;
   const link = el('a', { href: item.link }, translated || item.title);
-  const about = [TEXT.day(new Date(item.date)), TEXT.sources[item.source], TEXT.topics[item.topic]].filter(Boolean).join(' · ');
+  const about = [TEXT.day(new Date(item.date)), item.city ? [item.suburb, item.city].filter(Boolean).join(', ') : TEXT.sources[item.source], item.site ?? TEXT.topics[item.topic]].filter(Boolean).join(' · ');
   const summary = item[language];
+  const why = item.pending ? TEXT.pending : item.city ? '' : TEXT.noSummary;
   return el('article', {},
     el('p', { className: 'muted' }, about),
     el('h2', { lang: translated || language === 'en' ? '' : 'en' }, link),
     ...(translated ? [el('p', { className: 'muted original', lang: 'en' }, item.title)] : []),
-    el('p', summary ? {} : { className: 'muted' }, summary || (item.pending ? TEXT.pending : TEXT.noSummary)));
+    ...(summary || why ? [el('p', summary ? {} : { className: 'muted' }, summary || why)] : []),
+    ...(item.also?.length ? [el('p', { className: 'muted' }, TEXT.also, ...item.also.flatMap(({ site, link: href }, i) => [i ? ', ' : '', el('a', { href }, site)]))] : []));
 }
 
 function drawHeadlines(count) {
@@ -30,24 +32,29 @@ function drawHeadlines(count) {
 }
 
 function draw() {
-  const counts = Object.keys(TEXT.topics).map(topic => [topic, items.filter(item => item.topic === topic).length]).filter(([, count]) => count);
+  const counts = Object.keys(TEXT.topics).map(topic => [topic, items.filter(item => item.topic === topic).length]).filter(([topic, count]) => count || topic === 'local');
   $('#topics').replaceChildren(...[[null, items.length], ...counts].map(([topic, count]) => {
     const button = el('button', { type: 'button', onclick: () => { chosen = topic; draw(); $(`#topics [aria-pressed=true]`).focus(); } }, `${topic ? TEXT.topics[topic] : TEXT.all} ${count}`);
     button.setAttribute('aria-pressed', topic === chosen);
     return button;
   }));
-  const shown = items.filter(item => !chosen || item.topic === chosen);
-  $('#news').replaceChildren(...(shown.length ? shown.map(article) : [el('p', { className: 'muted' }, TEXT.empty)]));
+  $('#cities').hidden = chosen !== 'local';
+  const cities = [...new Set(['Auckland', 'Wellington', 'Christchurch', ...items.map(item => item.city).filter(Boolean)])];
+  $('#city').replaceChildren(...['', ...cities].map(name => el('option', { value: name, selected: name === city }, name || TEXT.all)));
+  const shown = items.filter(item => !chosen || (item.topic === chosen && (chosen !== 'local' || !city || item.city === city)));
+  $('#news').replaceChildren(...(shown.length ? shown.map(article) : [el('p', { className: 'muted' }, chosen === 'local' ? TEXT.noPosts : TEXT.empty)]));
 }
 
 run(async () => {
   const news = await loadJson('/news/items.json');
-  items = news.items.filter(item => !item.outlet);
-  headlines = news.items.filter(item => item.outlet);
+  const local = (news.local ?? []).map(item => ({ ...item, topic: 'local' })), links = new Set(local.map(item => item.link));
+  items = [...local, ...news.items.filter(item => !item.outlet)].sort((a, b) => b.date.localeCompare(a.date));
+  headlines = news.items.filter(item => item.outlet && !links.has(item.link));
   $('#checked').textContent = [
     news.checked && TEXT.checked(new Date(news.checked)),
     news.failing.length && TEXT.failing(news.failing.map(name => TEXT.sources[name] ?? name)),
   ].filter(Boolean).join(' ');
+  $('#city').addEventListener('change', event => { city = event.target.value; draw(); });
   draw();
   drawHeadlines(HEADLINES);
 });

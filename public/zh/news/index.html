@@ -28,8 +28,8 @@
     <a href="/en/news/" lang="en" hreflang="en">English</a>
   </nav>
   <h1>紐西蘭房市新聞</h1>
-  <p>官方公告和房市 podcast，每則用兩三句話說完，另外列出媒體的房市報導標題。</p>
-  <p class="muted">摘要由 AI 撰寫，數字在原文找不到的摘要會由程式剔除。AI 仍可能誤讀，要依據某則消息做決定前，請先看原文。政府新聞稿只代表政府的說法，podcast 則是主持人的看法。</p>
+  <p>房市公告、podcast 和鄰里消息，每則用幾句話說完，另外列出媒體的房市報導標題。</p>
+  <p class="muted">摘要由 AI 撰寫，數字在原文找不到的摘要會由程式剔除。AI 仍可能誤讀，要依據某則消息做決定前，請先看原文。政府新聞稿只代表政府的說法，podcast 是主持人的看法，鄰里消息是個別居民的說法。</p>
   <p id="checked" class="muted"></p>
 </header>
 
@@ -50,8 +50,9 @@
 
 <div class="columns">
   <section>
-    <h2>摘要</h2>
+    <h2>新聞和鄰里消息</h2>
     <div id="topics" role="group" aria-label="主題"></div>
+    <div id="cities" class="tools" hidden><label for="city">城市</label><select id="city"></select></div>
     <div id="news"></div>
   </section>
   <section>
@@ -65,8 +66,8 @@
 
 <div class="columns">
   <section>
-    <h2>居民怎麼說</h2>
-    <p class="muted">選一個郊區，就能打開當地居民聊天的地方。這裡不收集任何貼文，連結會直接打開該網站。</p>
+    <h2>自己去看居民怎麼說</h2>
+    <p class="muted">選一個郊區，就能打開當地居民聊天的地方。連結會直接打開該網站。</p>
     <div class="tools"><label for="suburb">郊區</label><input id="suburb" list="suburbs" value="Glendene, Auckland" autocomplete="off"><datalist id="suburbs"></datalist></div>
     <p id="unknown" class="muted" role="status"></p>
     <ul id="locals"></ul>

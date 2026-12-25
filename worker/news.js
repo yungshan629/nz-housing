@@ -10,7 +10,7 @@ export const TOPICS = {
   rent: 'renting, landlords, tenants',
   prices: 'the housing market, house prices, sales, values, costs of owning',
 };
-const MODEL = '@cf/openai/gpt-oss-120b';
+export const MODEL = '@cf/openai/gpt-oss-120b';
 const DAY = 864e5;
 const RECHECK = DAY / 4, RETRY = DAY / 24, OLDEST = 120 * DAY, KEEP = 365 * DAY, KEEP_HEADLINES = 14 * DAY;
 const PER_RUN = 3, TRIES = 2, TEXT = 8_000;
@@ -125,8 +125,8 @@ const FOREIGN = /同意書|同意數|儲備銀行|季度性|季度/g;
 const TAIWAN = { 排屋: '連棟住宅', 通脹: '通膨', 加息: '升息', 減息: '降息', 市場份額: '市占率', 紐西蘭元: '紐幣', 新西蘭: '紐西蘭', 惠靈頓: '威靈頓', 按揭: '房貸', 播客: 'podcast', 金融系統: '金融體系', 建房同意: '建築許可', 建屋同意: '建築許可', 新建房屋同意: '新屋建築許可', RBNZ: '央行', 官方現金利率: 'OCR' };
 const inTaiwan = text => typeof text === 'string' ? text.replace(new RegExp(Object.keys(TAIWAN).join('|'), 'g'), word => TAIWAN[word]).replace(/OCR ?[（(]OCR[)）]/g, 'OCR').replace(/(?<![A-Za-z0-9]) ?央行 (?=\p{Script=Han})/gu, '央行') : text;
 
-/** The model's answer as { found } if it can be used, or { problems } to send back to it. */
-export function readAnswer(answer, source) {
+/** The model's answer as { found } if it can be used, or { problems } to send back to it. Posts have no topics, and no forecasts to mix up. */
+export function readAnswer(answer, source, topics = TOPICS) {
   let found;
   try {
     found = JSON.parse(answer.slice(answer.indexOf('{'), answer.lastIndexOf('}') + 1));
@@ -135,11 +135,11 @@ export function readAnswer(answer, source) {
   }
   if (found.relevant === false) return { found: { relevant: false } };
   const { topic, en } = found, zh = inTaiwan(found.zh), titleZh = inTaiwan(found.title_zh), problems = [];
-  if (!(topic in TOPICS)) problems.push('"topic" was not one of the list.');
+  if (topics && !(topic in topics)) problems.push('"topic" was not one of the list.');
   if (![en, zh, titleZh].every(text => typeof text === 'string' && text.trim())) return { problems: [...problems, '"en", "title_zh" and "zh" must all be filled in.'] };
   const stray = strayFigures(`${en}\n${titleZh}\n${zh}`, source);
   if (stray.length) problems.push(`These figures are not in the text: ${stray.join(', ')}.`);
-  const early = forecastsAsFact(`${en}\n${titleZh}\n${zh}`, source);
+  const early = !topics ? [] : forecastsAsFact(`${en}\n${titleZh}\n${zh}`, source);
   if (early.length) problems.push(`The text gives these figures only as a forecast, a peak or a possibility. Say so in the same sentence, or leave them out: ${[...new Set(early)].join(', ')}.`);
   const foreign = `${titleZh}${zh}`.match(FOREIGN);
   if (foreign) problems.push(`Not used in Taiwan: ${[...new Set(foreign)].join(', ')}.`);
@@ -293,10 +293,10 @@ export async function update(env, now = Date.now()) {
   await env.NEWS.put('news', JSON.stringify(news));
 }
 
-/** What the public page reads. */
-export async function newsResponse(env) {
+/** What the public page reads. `local` is what posts.js collected. */
+export async function newsResponse(env, local = []) {
   const { items, checked } = await load(env);
   const times = Object.values(checked).filter(state => state.ok).map(state => state.seen ?? state.at).sort();
   const failing = [...new Set(Object.entries(checked).filter(([, state]) => !state.ok).map(([id]) => SOURCES[id]?.name))].filter(Boolean);
-  return Response.json({ items, checked: times.at(-1) ?? null, failing }, { headers: { 'Cache-Control': 'public, max-age=600' } });
+  return Response.json({ items, local, checked: times.at(-1) ?? null, failing }, { headers: { 'Cache-Control': 'public, max-age=600' } });
 }
