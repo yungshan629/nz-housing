@@ -11,5 +11,5 @@
   "triggers": { "crons": ["*/5 * * * *"] },
   // The private area stays closed until both are set: the Access team's address and the application's audience tag.
   // POSTS_KEY is the public half of the key that signs neighbourhood posts (pipeline/local/send.mjs). Empty refuses all.
-  "vars": { "ACCESS_ISSUER": "", "ACCESS_AUD": "", "POSTS_KEY": "" }
+  "vars": { "ACCESS_ISSUER": "", "ACCESS_AUD": "", "POSTS_KEY": "QTl0tp4SGrCIqtPc9PSH8bXC1z2+JBRzLA5T5ZD3TfU=" }
 }
