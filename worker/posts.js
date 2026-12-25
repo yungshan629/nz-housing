@@ -21,6 +21,9 @@ export async function signedByOwner(request, body, key) {
   }
 }
 
+/** Search results add the outlet's name to its headlines. */
+const headline = (title, site) => [' | ', ' - ', ' – '].reduce((text, mark) => (text.endsWith(mark + site) ? text.slice(0, -(mark + site).length) : text), title);
+
 /** The item with only the known fields, or null if something it needs is missing. */
 function clean({ kind, city, suburb, source, title, url, published_at: published, excerpt }, now) {
   const time = Date.parse(published), text = value => (typeof value === 'string' ? value.trim() : '');
@@ -99,7 +102,7 @@ export async function summarisePosts(env, now = Date.now()) {
   await env.NEWS.put('posts', JSON.stringify(posts));
 }
 
-const COMMON = /^(the|and|for|with|from|into|after|over|near|says?|new|its|was|are|has|have|been|will|police|auckland|wellington|christchurch)$/;
+const COMMON = /^(the|and|for|with|from|into|after|over|near|says?|new|its|was|are|has|have|been|will|live|watch|police|council|councillors|auckland|wellington|christchurch)$/;
 /** The telling words of a headline, cut short so that "crash" and "crashes" agree. Place names do not tell stories apart. */
 function wordsOf({ title, suburb }) {
   const place = suburb.toLowerCase().split(/\s+/);
@@ -117,7 +120,10 @@ export function group(stories) {
       return first.city === story.city && (!first.suburb || !story.suburb || first.suburb === story.suburb)
         && Math.abs(Date.parse(first.date) - Date.parse(story.date)) < 2 * DAY && shared >= 2 && shared >= 0.6 * Math.min(words.size, known.size);
     });
-    if (event) event.first.also.push({ site: story.site, link: story.link });
+    if (event) {
+      const listed = [event.first, ...event.first.also].some(({ site }) => site === story.site); // a story whose address changed
+      if (!listed) event.first.also.push({ site: story.site, link: story.link });
+    }
     else events.push({ words, first: { ...story, also: [] } });
   }
   return events.map(event => event.first);
@@ -126,6 +132,6 @@ export function group(stories) {
 /** What the page shows: summarised posts, and local stories as headlines. */
 export async function localItems(env) {
   const [inbox, posts] = await Promise.all([env.NEWS.get('inbox', 'json'), loadPosts(env)]);
-  const stories = (inbox ?? []).filter(item => item.kind === 'news').map(({ kind, text, ...item }) => item);
+  const stories = (inbox ?? []).filter(item => item.kind === 'news').map(({ kind, text, ...item }) => ({ ...item, title: headline(item.title, item.site) }));
   return [...posts.items, ...group(stories)].sort((a, b) => b.date.localeCompare(a.date));
 }

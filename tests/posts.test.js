@@ -40,7 +40,7 @@ test('only signed and recent lists are taken', async () => {
 
 test('posts are summarised once, and their text stays private', async () => {
   const env = { ...setUp(good), POSTS_KEY: KEY };
-  const story = post(0, { kind: 'news', source: 'RNZ', title: 'Bus stop moves' });
+  const story = post(0, { kind: 'news', source: 'RNZ', title: 'Bus stop moves | RNZ' });
   await send(env, [post(1), post(2), story]);
   assert.deepEqual((await localItems(env)).map(item => item.title), ['Bus stop moves']);
   await send(env, [post(1), post(3)]);
@@ -72,7 +72,7 @@ test('a used-up quota waits an hour and loses nothing', async () => {
 
 test('stories of one event are grouped', () => {
   const story = (title, changes) => ({ title, site: 'x', link: title, city: 'Auckland', suburb: 'Glen Eden', date: day(1), ...changes });
-  const events = group([story('Bus crashes into Auckland house'), story('Bus crash: Glen Eden home damaged', { date: day(2) }), story('Woman arrested at Glen Eden station'),
+  const events = group([story('Bus crashes into Auckland house'), story('Bus crash: Glen Eden home damaged', { site: 'y', date: day(2) }), story('Live: bus crashes into house'), story('Woman arrested at Glen Eden station'),
     story('Bus crashes into house', { city: 'Wellington', suburb: '' }), story('Bus crashes into house again', { date: day(9) })]);
   assert.deepEqual(events.map(event => event.also.length), [1, 0, 0, 0]);
 });
