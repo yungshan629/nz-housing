@@ -119,7 +119,11 @@ export function forecastsAsFact(summary, source) {
 }
 
 /** Words of other Chinese-speaking places, or literal translations, that a reader in Taiwan would not use. */
-const FOREIGN = /新西蘭|惠靈頓|按揭|同意書|儲備銀行|播客|季度性|季度/g;
+const FOREIGN = /同意書|同意數|儲備銀行|季度性|季度/g;
+
+/** Words with one plain equivalent in Taiwan are put right here, which costs no rewrite. */
+const TAIWAN = { 通脹: '通膨', 加息: '升息', 減息: '降息', 市場份額: '市占率', 紐西蘭元: '紐幣', 新西蘭: '紐西蘭', 惠靈頓: '威靈頓', 按揭: '房貸', 播客: 'podcast', 金融系統: '金融體系', 建房同意: '建築許可', 建屋同意: '建築許可', 新建房屋同意: '新屋建築許可', RBNZ: '央行', 官方現金利率: 'OCR' };
+const inTaiwan = text => typeof text === 'string' ? text.replace(new RegExp(Object.keys(TAIWAN).join('|'), 'g'), word => TAIWAN[word]).replace(/OCR ?[（(]OCR[)）]/g, 'OCR') : text;
 
 /** The model's answer as { found } if it can be used, or { problems } to send back to it. */
 export function readAnswer(answer, source) {
@@ -130,7 +134,7 @@ export function readAnswer(answer, source) {
     return { problems: ['The answer was not valid JSON.'] };
   }
   if (found.relevant === false) return { found: { relevant: false } };
-  const { topic, en, zh, title_zh: titleZh } = found, problems = [];
+  const { topic, en } = found, zh = inTaiwan(found.zh), titleZh = inTaiwan(found.title_zh), problems = [];
   if (!(topic in TOPICS)) problems.push('"topic" was not one of the list.');
   if (![en, zh, titleZh].every(text => typeof text === 'string' && text.trim())) return { problems: [...problems, '"en", "title_zh" and "zh" must all be filled in.'] };
   const stray = strayFigures(`${en}\n${titleZh}\n${zh}`, source);

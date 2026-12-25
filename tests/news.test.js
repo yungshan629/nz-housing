@@ -42,7 +42,8 @@ test('answers that cannot be used', () => {
   const read = (changes, source = '104 homes') => readAnswer(JSON.stringify({ ...good, ...changes }), source);
   assert.equal(read({}).found.titleZh, '新房');
   assert.match(read({ zh: '共有 105 戶。' }).problems[0], /105/);
-  assert.match(read({ zh: '新西蘭有 104 戶。' }).problems[0], /新西蘭/);
+  assert.match(read({ zh: '同意書有 104 戶。' }).problems[0], /同意書/);
+  assert.equal(read({ zh: '新西蘭通脹，RBNZ 加息，官方現金利率（OCR）104。' }).found.zh, '紐西蘭通膨，央行 升息，OCR104。');
   assert.equal(read({ topic: 'other' }).problems.length, 1);
   assert.equal(read({ en: '' }).problems.length, 1);
   assert.deepEqual(read({ relevant: false }), { found: { relevant: false } });
